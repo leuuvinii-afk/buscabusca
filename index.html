@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Hunter — Protecwork</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  :root{
+    --brand:#0f766e; --brand-2:#0d9488; --brand-dark:#134e4a;
+    --bg:#f4f4f5; --card:#ffffff; --ink:#1c1917; --line:#e7e5e4; --muted:#78716c; --soft:#fafaf9;
+  }
+  html[data-theme="dark"]{
+    --bg:#0c0a09; --card:#1c1917; --ink:#f5f5f4; --line:#292524; --muted:#a8a29e; --soft:#161310;
+  }
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);transition:background .2s,color .2s;}
+  svg{display:block;}
+  a{color:inherit;}
+
+  /* Topbar */
+  .top{position:sticky;top:0;z-index:30;background:var(--brand-dark);color:#fff;}
+  .topw{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;}
+  .icobtn{background:rgba(255,255,255,.12);border:none;color:#fff;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;cursor:pointer;flex-shrink:0;}
+  .icobtn:hover{background:rgba(255,255,255,.2);}
+  .ttl{display:flex;align-items:center;gap:10px;}
+  .ttl b{font-size:17px;letter-spacing:-.02em;}
+  .ttl small{display:block;font-size:11px;color:#99f6e4;margin-top:1px;}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+
+  /* Drawer */
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;visibility:hidden;transition:.25s;z-index:40;}
+  .scrim.show{opacity:1;visibility:visible;}
+  .drawer{position:fixed;top:0;left:0;bottom:0;width:270px;background:var(--card);z-index:50;transform:translateX(-100%);transition:transform .25s;display:flex;flex-direction:column;box-shadow:2px 0 20px rgba(0,0,0,.15);}
+  .drawer.show{transform:none;}
+  .dhead{background:var(--brand-dark);color:#fff;padding:18px 18px;}
+  .dhead b{font-size:16px;}
+  .dhead p{font-size:11px;color:#99f6e4;margin-top:2px;}
+  .dnav{padding:10px;flex:1;}
+  .ditem{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:none;color:var(--ink);font-size:14px;font-weight:600;padding:13px 14px;border-radius:10px;cursor:pointer;}
+  .ditem:hover{background:var(--soft);}
+  .ditem.on{background:var(--brand);color:#fff;}
+  .ditem small{display:block;font-weight:400;font-size:11px;opacity:.8;margin-top:1px;}
+  .dfoot{padding:14px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);}
+
+  .wrap{max-width:1080px;margin:0 auto;padding:18px 16px 60px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;}
+  .lbl{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);}
+
+  .modebar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  .modepill{font-size:13px;font-weight:700;padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;}
+  .modepill.on{background:var(--brand);color:#fff;border-color:var(--brand);}
+  .daycount{margin-left:auto;font-size:12px;color:var(--muted);}
+
+  .search{display:flex;gap:8px;margin-top:12px;}
+  .search input{flex:1;min-width:0;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);outline:none;}
+  .search input:focus{border-color:var(--brand);}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px;}
+  .chip{font-size:12px;padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;}
+  .chip:hover{border-color:var(--brand);}
+  .locbar{display:flex;gap:8px;margin-top:8px;}
+  .locsel{flex:1;min-width:0;font-size:13px;padding:10px 9px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);outline:none;}
+  .locsel:focus{border-color:var(--brand);}
+  .locsel:disabled{opacity:.6;}
+  .btn{margin-top:14px;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700;color:#fff;background:var(--brand);border:none;border-radius:10px;padding:12px;cursor:pointer;}
+  .btn:hover{background:var(--brand-dark);}
+  .btn:disabled{opacity:.6;}
+
+  .layout{display:grid;grid-template-columns:300px 1fr;gap:20px;margin-top:8px;}
+  @media(max-width:860px){.layout{grid-template-columns:1fr;}}
+
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;}
+  .stat .n{font-size:22px;font-weight:800;line-height:1;}
+  .stat .s{font-size:11px;color:var(--muted);margin-top:5px;}
+  .note{font-size:11px;line-height:1.6;color:var(--muted);margin-top:14px;}
+
+  .filters{display:flex;align-items:center;gap:7px;margin-bottom:14px;flex-wrap:wrap;}
+  .fbtn{font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;}
+  .fbtn.on{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+  .fcount{font-size:12px;color:var(--muted);margin-left:auto;}
+
+  .lead{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;display:flex;margin-bottom:11px;}
+  .heat{width:5px;flex-shrink:0;}
+  .lbody{flex:1;padding:15px;min-width:0;}
+  .ltop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+  .lname{font-size:16px;font-weight:700;letter-spacing:-.01em;word-break:break-word;}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;}
+  .meta{display:flex;align-items:center;gap:6px 14px;margin-top:7px;font-size:12px;color:var(--muted);flex-wrap:wrap;}
+  .prio{text-align:right;flex-shrink:0;}
+  .prio .t{font-size:9px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);}
+  .prio .v{font-size:20px;font-weight:800;line-height:1;}
+  .prio .x{font-size:10px;font-weight:700;}
+  .acts{display:flex;align-items:center;gap:7px;margin-top:13px;flex-wrap:wrap;}
+  .wa{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#fff;background:#16a34a;border-radius:8px;padding:8px 13px;text-decoration:none;cursor:pointer;}
+  .email{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#fff;background:#2563eb;border-radius:8px;padding:8px 13px;text-decoration:none;cursor:pointer;}
+  .ghost{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 13px;text-decoration:none;background:var(--card);cursor:pointer;}
+  .gen{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;border-radius:8px;padding:8px 13px;border:1px solid var(--brand);color:var(--brand);background:var(--card);cursor:pointer;}
+  select.status{margin-left:auto;font-size:12px;font-weight:700;border-radius:8px;padding:8px 9px;border:1px solid;background:var(--card);cursor:pointer;}
+
+  .state{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:40px 22px;text-align:center;color:var(--muted);font-size:14px;line-height:1.6;}
+  .spinner{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--brand);border-radius:50%;margin:0 auto 14px;animation:spin .8s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .err{color:#dc2626;}
+
+  /* Dashboard */
+  .dash{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px;}
+  @media(max-width:680px){.dash{grid-template-columns:1fr 1fr;}}
+  .dcard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px;}
+  .dcard .n{font-size:28px;font-weight:800;line-height:1;}
+  .dcard .s{font-size:12px;color:var(--muted);margin-top:6px;}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;place-items:center;padding:16px;z-index:60;}
+  .overlay.show{display:grid;}
+  .modal{background:var(--card);border-radius:16px;max-width:540px;width:100%;overflow:hidden;border:1px solid var(--line);}
+  .mhead{background:var(--brand-dark);color:#fff;padding:13px 18px;display:flex;align-items:center;justify-content:space-between;}
+  .mhead b{font-size:14px;}
+  .mclose{background:none;border:none;color:#99f6e4;font-size:24px;cursor:pointer;line-height:1;}
+  .mbody{padding:18px;}
+  .variants{display:flex;gap:7px;margin-bottom:12px;flex-wrap:wrap;}
+  .vbtn{font-size:11px;font-weight:700;padding:7px 11px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--muted);cursor:pointer;}
+  .vbtn.on{background:var(--brand);color:#fff;border-color:var(--brand);}
+  .msg{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:15px;font-size:14px;line-height:1.6;white-space:pre-wrap;}
+  .macts{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap;}
+  .copy{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#fff;background:var(--brand);border:none;border-radius:8px;padding:10px 16px;cursor:pointer;}
+  .msection{margin-top:16px;padding-top:16px;border-top:1px solid var(--line);}
+  .mailrow{display:flex;gap:8px;margin-top:8px;}
+  .mailrow input{flex:1;min-width:0;font-size:13px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);outline:none;}
+  .mailrow input:focus{border-color:var(--brand);}
+  .mhint{font-size:11px;color:var(--muted);margin-top:6px;}
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="topw">
+      <button class="icobtn" id="menuBtn" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <div class="ttl">
+        <div><b>Lead Hunter</b><small id="topsub">Prospecção · Ponta Grossa</small></div>
+      </div>
+      <div class="top-right">
+        <button class="icobtn" id="themeBtn" aria-label="Tema">
+          <svg id="themeIcon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer">
+    <div class="dhead"><b>Lead Hunter</b><p>Sua central de prospecção</p></div>
+    <nav class="dnav">
+      <button class="ditem on" data-view="site"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span>Vender Site<small>Empresas sem site</small></span></button>
+      <button class="ditem" data-view="sst"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6z"/></svg></span><span>Protecwork (SST)<small>Treinamentos, laudos, consultoria</small></span></button>
+      <button class="ditem" data-view="contatos"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16M4 12h16M4 19h10"/></svg></span><span>Meus Contatos<small>Acompanhe suas vendas</small></span></button>
+    </nav>
+    <div class="dfoot">Tudo salvo neste aparelho. Sem login, só seu.</div>
+  </aside>
+
+  <div class="wrap" id="app"></div>
+
+  <!-- Modal -->
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <div class="mhead"><b id="mtitle">Mensagem</b><button class="mclose" id="mclose">&times;</button></div>
+      <div class="mbody">
+        <div class="variants" id="variants" style="display:none;"></div>
+        <div class="msg" id="mmsg"></div>
+        <div class="macts">
+          <button class="copy" id="copy">Copiar mensagem</button>
+          <a class="wa" id="mwa" target="_blank" style="padding:10px 16px;">Enviar no WhatsApp</a>
+        </div>
+        <div class="msection">
+          <span class="lbl">E-mail</span>
+          <div class="mailrow"><input id="memail" type="email" placeholder="email@empresa.com.br"></div>
+          <div class="mhint" id="mhintEmail"></div>
+          <div class="macts">
+            <button class="copy" id="copyEmail" style="background:#2563eb">Copiar e-mail</button>
+            <a class="email" id="msendEmail" target="_blank" style="display:none">Enviar e-mail</a>
+            <button class="ghost" id="buscarEmailBtn" type="button" onclick="buscarEmailAgora()" style="display:none">Buscar e-mail no site</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+// ============ CHAVE (restrita ao domínio no Google Cloud) ============
+const KEY = "AIzaSyC-xpZ1RJZOWVl5bzyN6s7C3rR3KDlNrd8";
+const BR_ESTADOS = [
+  ["AC","Acre"],["AL","Alagoas"],["AP","Amapá"],["AM","Amazonas"],["BA","Bahia"],["CE","Ceará"],
+  ["DF","Distrito Federal"],["ES","Espírito Santo"],["GO","Goiás"],["MA","Maranhão"],["MT","Mato Grosso"],
+  ["MS","Mato Grosso do Sul"],["MG","Minas Gerais"],["PA","Pará"],["PB","Paraíba"],["PR","Paraná"],
+  ["PE","Pernambuco"],["PI","Piauí"],["RJ","Rio de Janeiro"],["RN","Rio Grande do Norte"],
+  ["RS","Rio Grande do Sul"],["RO","Rondônia"],["RR","Roraima"],["SC","Santa Catarina"],
+  ["SP","São Paulo"],["SE","Sergipe"],["TO","Tocantins"]
+];
+
+const CIDADES_BR = {"GO":["Abadia de Goiás","Abadiânia","Acreúna","Adelândia","Alexânia","Aloândia","Alto Horizonte","Alto Paraíso de Goiás","Alvorada do Norte","Amaralina","Americano do Brasil","Amorinópolis","Anhanguera","Anicuns","Anápolis","Aparecida de Goiânia","Aparecida do Rio Doce","Aporé","Aragarças","Aragoiânia","Araguapaz","Araçu","Arenópolis","Aruanã","Aurilândia","Avelinópolis","Baliza","Barro Alto","Bela Vista de Goiás","Bom Jardim de Goiás","Bom Jesus de Goiás","Bonfinópolis","Bonópolis","Brazabrantes","Britânia","Buriti Alegre","Buriti de Goiás","Buritinópolis","Cabeceiras","Cachoeira Alta","Cachoeira Dourada","Cachoeira de Goiás","Caiapônia","Caldas Novas","Caldazinha","Campestre de Goiás","Campinaçu","Campinorte","Campo Alegre de Goiás","Campo Limpo de Goiás","Campos Belos","Campos Verdes","Carmo do Rio Verde","Castelândia","Catalão","Caturaí","Cavalcante","Caçu","Ceres","Cezarina","Chapadão do Céu","Cidade Ocidental","Cocalzinho de Goiás","Colinas do Sul","Corumbaíba","Corumbá de Goiás","Cristalina","Cristianópolis","Crixás","Cromínia","Cumari","Córrego do Ouro","Damianópolis","Damolândia","Davinópolis","Diorama","Divinópolis de Goiás","Doverlândia","Edealina","Edéia","Estrela do Norte","Faina","Fazenda Nova","Firminópolis","Flores de Goiás","Formosa","Formoso","Gameleira de Goiás","Goiandira","Goianira","Goianápolis","Goianésia","Goiatuba","Goiás","Goiânia","Gouvelândia","Guapó","Guarani de Goiás","Guaraíta","Guarinos","Heitoraí","Hidrolina","Hidrolândia","Iaciara","Inaciolândia","Indiara","Inhumas","Ipameri","Ipiranga de Goiás","Iporá","Israelândia","Itaberaí","Itaguari","Itaguaru","Itajá","Itapaci","Itapirapuã","Itapuranga","Itarumã","Itauçu","Itumbiara","Ivolândia","Jandaia","Jaraguá","Jataí","Jaupaci","Jesúpolis","Joviânia","Jussara","Lagoa Santa","Leopoldo de Bulhões","Luziânia","Mairipotaba","Mambaí","Mara Rosa","Marzagão","Matrinchã","Maurilândia","Mimoso de Goiás","Minaçu","Mineiros","Moiporá","Monte Alegre de Goiás","Montes Claros de Goiás","Montividiu","Montividiu do Norte","Morrinhos","Morro Agudo de Goiás","Mossâmedes","Mozarlândia","Mundo Novo","Mutunópolis","Nazário","Nerópolis","Niquelândia","Nova América","Nova Aurora","Nova Crixás","Nova Glória","Nova Iguaçu de Goiás","Nova Roma","Nova Veneza","Novo Brasil","Novo Gama","Novo Planalto","Orizona","Ouro Verde de Goiás","Ouvidor","Padre Bernardo","Palestina de Goiás","Palmeiras de Goiás","Palmelo","Palminópolis","Panamá","Paranaiguara","Paraúna","Perolândia","Petrolina de Goiás","Pilar de Goiás","Piracanjuba","Piranhas","Pirenópolis","Pires do Rio","Planaltina","Pontalina","Porangatu","Porteirão","Portelândia","Posse","Professor Jamil","Quirinópolis","Rialma","Rianápolis","Rio Quente","Rio Verde","Rubiataba","Sanclerlândia","Santa Bárbara de Goiás","Santa Cruz de Goiás","Santa Fé de Goiás","Santa Helena de Goiás","Santa Isabel","Santa Rita do Araguaia","Santa Rita do Novo Destino","Santa Rosa de Goiás","Santa Tereza de Goiás","Santa Terezinha de Goiás","Santo Antônio da Barra","Santo Antônio de Goiás","Santo Antônio do Descoberto","Senador Canedo","Serranópolis","Silvânia","Simolândia","São Domingos","São Francisco de Goiás","São João d'Aliança","São João da Paraúna","São Luiz do Norte","São Luís de Montes Belos","São Miguel do Araguaia","São Miguel do Passa Quatro","São Patrício","São Simão","Sítio d'Abadia","Taquaral de Goiás","Teresina de Goiás","Terezópolis de Goiás","Trindade","Trombas","Três Ranchos","Turvelândia","Turvânia","Uirapuru","Uruana","Uruaçu","Urutaí","Valparaíso de Goiás","Varjão","Vianópolis","Vicentinópolis","Vila Boa","Vila Propício","Água Fria de Goiás","Água Limpa","Águas Lindas de Goiás"],"MG":["Abadia dos Dourados","Abaeté","Abre Campo","Acaiaca","Aguanil","Aimorés","Aiuruoca","Alagoa","Albertina","Alfenas","Alfredo Vasconcelos","Almenara","Alpercata","Alpinópolis","Alterosa","Alto Caparaó","Alto Jequitibá","Alto Rio Doce","Alvarenga","Alvinópolis","Alvorada de Minas","Além Paraíba","Amparo do Serra","Andradas","Andrelândia","Angelândia","Antônio Carlos","Antônio Dias","Antônio Prado de Minas","Aracitaba","Araguari","Arantina","Araponga","Araporã","Arapuá","Araxá","Araçaí","Araçuaí","Araújos","Arceburgo","Arcos","Areado","Argirita","Aricanduva","Arinos","Astolfo Dutra","Ataléia","Augusto de Lima","Açucena","Baependi","Baldim","Bambuí","Bandeira","Bandeira do Sul","Barbacena","Barra Longa","Barroso","Barão de Cocais","Barão de Monte Alto","Bela Vista de Minas","Belmiro Braga","Belo Horizonte","Belo Oriente","Belo Vale","Berilo","Berizal","Bertópolis","Betim","Bias Fortes","Bicas","Biquinhas","Boa Esperança","Bocaina de Minas","Bocaiúva","Bom Despacho","Bom Jardim de Minas","Bom Jesus da Penha","Bom Jesus do Amparo","Bom Jesus do Galho","Bom Repouso","Bom Sucesso","Bonfim","Bonfinópolis de Minas","Bonito de Minas","Borda da Mata","Botelhos","Botumirim","Brasilândia de Minas","Brasília de Minas","Brazópolis","Braúnas","Brumadinho","Brás Pires","Bueno Brandão","Buenópolis","Bugre","Buritis","Buritizeiro","Cabeceira Grande","Cabo Verde","Cachoeira Dourada","Cachoeira da Prata","Cachoeira de Minas","Cachoeira de Pajeú","Caetanópolis","Caeté","Caiana","Cajuri","Caldas","Camacho","Camanducaia","Cambuquira","Cambuí","Campanha","Campanário","Campestre","Campina Verde","Campo Azul","Campo Belo","Campo Florido","Campo do Meio","Campos Altos","Campos Gerais","Cana Verde","Canaã","Candeias","Cantagalo","Canápolis","Caparaó","Capela Nova","Capelinha","Capetinga","Capim Branco","Capinópolis","Capitão Andrade","Capitão Enéas","Capitólio","Caputira","Caranaíba","Carandaí","Carangola","Caratinga","Caraí","Carbonita","Careaçu","Carlos Chagas","Carmo da Cachoeira","Carmo da Mata","Carmo de Minas","Carmo do Cajuru","Carmo do Paranaíba","Carmo do Rio Claro","Carmésia","Carmópolis de Minas","Carneirinho","Carrancas","Carvalhos","Carvalhópolis","Casa Grande","Cascalho Rico","Cataguases","Catas Altas","Catas Altas da Noruega","Catuji","Catuti","Caxambu","Cedro do Abaeté","Central de Minas","Centralina","Chalé","Chapada Gaúcha","Chapada do Norte","Chiador","Chácara","Cipotânea","Claraval","Claro dos Poções","Cláudio","Coimbra","Coluna","Comendador Gomes","Comercinho","Conceição da Aparecida","Conceição da Barra de Minas","Conceição das Alagoas","Conceição das Pedras","Conceição de Ipanema","Conceição do Mato Dentro","Conceição do Pará","Conceição do Rio Verde","Conceição dos Ouros","Confins","Congonhal","Congonhas","Congonhas do Norte","Conquista","Conselheiro Lafaiete","Conselheiro Pena","Consolação","Contagem","Coqueiral","Coração de Jesus","Cordisburgo","Cordislândia","Corinto","Coroaci","Coromandel","Coronel Fabriciano","Coronel Murta","Coronel Pacheco","Coronel Xavier Chaves","Couto de Magalhães de Minas","Cristais","Cristiano Otoni","Cristina","Cristália","Crisólita","Crucilândia","Cruzeiro da Fortaleza","Cruzília","Cuparaque","Curral de Dentro","Curvelo","Cássia","Córrego Danta","Córrego Fundo","Córrego Novo","Córrego do Bom Jesus","Cônego Marinho","Datas","Delfim Moreira","Delfinópolis","Delta","Descoberto","Desterro de Entre Rios","Desterro do Melo","Diamantina","Diogo de Vasconcelos","Dionísio","Divino","Divino das Laranjeiras","Divinolândia de Minas","Divinésia","Divinópolis","Divisa Alegre","Divisa Nova","Divisópolis","Dom Bosco","Dom Cavati","Dom Joaquim","Dom Silvério","Dom Viçoso","Dona Eusébia","Dores de Campos","Dores de Guanhães","Dores do Indaiá","Dores do Turvo","Doresópolis","Douradoquara","Durandé","Elói Mendes","Engenheiro Caldas","Engenheiro Navarro","Entre Folhas","Entre Rios de Minas","Ervália","Esmeraldas","Espera Feliz","Espinosa","Espírito Santo do Dourado","Estiva","Estrela Dalva","Estrela do Indaiá","Estrela do Sul","Eugenópolis","Ewbank da Câmara","Extrema","Fama","Faria Lemos","Felisburgo","Felixlândia","Felício dos Santos","Fernandes Tourinho","Ferros","Fervedouro","Florestal","Formiga","Formoso","Fortaleza de Minas","Fortuna de Minas","Francisco Badaró","Francisco Dumont","Francisco Sá","Franciscópolis","Frei Gaspar","Frei Inocêncio","Frei Lagonegro","Fronteira","Fronteira dos Vales","Fruta de Leite","Frutal","Funilândia","Galiléia","Gameleiras","Glaucilândia","Goiabeira","Goianá","Gonzaga","Gonçalves","Gouveia","Governador Valadares","Grupiara","Grão Mogol","Guanhães","Guapé","Guaraciaba","Guaraciama","Guarani","Guaranésia","Guarará","Guarda-Mor","Guaxupé","Guidoval","Guimarânia","Guiricema","Gurinhatã","Heliodora","Iapu","Ibertioga","Ibiaí","Ibiracatu","Ibiraci","Ibirité","Ibitiúra de Minas","Ibituruna","Ibiá","Icaraí de Minas","Igarapé","Igaratinga","Iguatama","Ijaci","Ilicínea","Imbé de Minas","Inconfidentes","Indaiabira","Indianópolis","Ingaí","Inhapim","Inhaúma","Inimutaba","Ipaba","Ipanema","Ipatinga","Ipiaçu","Ipuiúna","Iraí de Minas","Itabira","Itabirinha","Itabirito","Itacambira","Itacarambi","Itaguara","Itaipé","Itajubá","Itamarandiba","Itamarati de Minas","Itambacuri","Itambé do Mato Dentro","Itamogi","Itamonte","Itanhandu","Itanhomi","Itaobim","Itapagipe","Itapecerica","Itapeva","Itatiaiuçu","Itaverava","Itaú de Minas","Itaúna","Itinga","Itueta","Ituiutaba","Itumirim","Iturama","Itutinga","Jaboticatubas","Jacinto","Jacutinga","Jacuí","Jaguaraçu","Jampruca","Janaúba","Januária","Japaraíba","Japonvar","Jaíba","Jeceaba","Jenipapo de Minas","Jequeri","Jequitaí","Jequitibá","Jequitinhonha","Jesuânia","Joanésia","Joaquim Felício","Joaíma","Jordânia","Josenópolis","José Gonçalves de Minas","José Raydan","João Monlevade","João Pinheiro","Juatuba","Juiz de Fora","Juramento","Juruaia","Juvenília","Ladainha","Lagamar","Lagoa Dourada","Lagoa Formosa","Lagoa Grande","Lagoa Santa","Lagoa da Prata","Lagoa dos Patos","Lajinha","Lambari","Lamim","Laranjal","Lassance","Lavras","Leandro Ferreira","Leme do Prado","Leopoldina","Liberdade","Lima Duarte","Limeira do Oeste","Lontra","Luisburgo","Luislândia","Luminárias","Luz","Machacalis","Machado","Madre de Deus de Minas","Malacacheta","Mamonas","Manga","Manhuaçu","Manhumirim","Mantena","Mar de Espanha","Maravilhas","Maria da Fé","Mariana","Marilac","Maripá de Minas","Marliéria","Marmelópolis","Martinho Campos","Martins Soares","Mata Verde","Materlândia","Mateus Leme","Mathias Lobato","Matias Barbosa","Matias Cardoso","Matipó","Mato Verde","Matozinhos","Matutina","Medeiros","Medina","Mendes Pimentel","Mercês","Mesquita","Minas Novas","Minduri","Mirabela","Miradouro","Miravânia","Miraí","Moeda","Moema","Monjolos","Monsenhor Paulo","Montalvânia","Monte Alegre de Minas","Monte Azul","Monte Belo","Monte Carmelo","Monte Formoso","Monte Santo de Minas","Monte Sião","Montes Claros","Montezuma","Morada Nova de Minas","Morro da Garça","Morro do Pilar","Munhoz","Muriaé","Mutum","Muzambinho","Mário Campos","Nacip Raydan","Nanuque","Naque","Natalândia","Natércia","Nazareno","Nepomuceno","Ninheira","Nova Belém","Nova Era","Nova Lima","Nova Módica","Nova Ponte","Nova Porteirinha","Nova Resende","Nova Serrana","Nova União","Novo Cruzeiro","Novo Oriente de Minas","Novorizonte","Olaria","Olhos d'Água","Oliveira","Oliveira Fortes","Olímpio Noronha","Onça de Pitangui","Oratórios","Orizânia","Ouro Branco","Ouro Fino","Ouro Preto","Ouro Verde de Minas","Padre Carvalho","Padre Paraíso","Pai Pedro","Paineiras","Pains","Paiva","Palma","Palmópolis","Papagaios","Paracatu","Paraguaçu","Paraisópolis","Paraopeba","Pará de Minas","Passa Quatro","Passa Tempo","Passa-Vinte","Passabém","Passos","Patis","Patos de Minas","Patrocínio","Patrocínio do Muriaé","Paula Cândido","Paulistas","Pavão","Pedra Azul","Pedra Bonita","Pedra Dourada","Pedra do Anta","Pedra do Indaiá","Pedralva","Pedras de Maria da Cruz","Pedrinópolis","Pedro Leopoldo","Pedro Teixeira","Pequeri","Pequi","Perdigão","Perdizes","Perdões","Periquito","Pescador","Peçanha","Piau","Piedade de Caratinga","Piedade de Ponte Nova","Piedade do Rio Grande","Piedade dos Gerais","Pimenta","Pingo-d'Água","Pintópolis","Piracema","Pirajuba","Piranga","Piranguinho","Piranguçu","Pirapetinga","Pirapora","Piraúba","Pitangui","Piumhi","Planura","Pocrane","Pompéu","Ponte Nova","Ponto Chique","Ponto dos Volantes","Porteirinha","Porto Firme","Poté","Pouso Alegre","Pouso Alto","Poço Fundo","Poços de Caldas","Prados","Prata","Pratinha","Pratápolis","Presidente Bernardes","Presidente Juscelino","Presidente Kubitschek","Presidente Olegário","Prudente de Morais","Quartel Geral","Queluzito","Raposos","Raul Soares","Recreio","Reduto","Resende Costa","Resplendor","Ressaquinha","Riachinho","Riacho dos Machados","Ribeirão Vermelho","Ribeirão das Neves","Rio Acima","Rio Casca","Rio Doce","Rio Espera","Rio Manso","Rio Novo","Rio Paranaíba","Rio Pardo de Minas","Rio Piracicaba","Rio Pomba","Rio Preto","Rio Vermelho","Rio do Prado","Ritápolis","Rochedo de Minas","Rodeiro","Romaria","Rosário da Limeira","Rubelita","Rubim","Sabará","Sabinópolis","Sacramento","Salinas","Salto da Divisa","Santa Bárbara","Santa Bárbara do Leste","Santa Bárbara do Monte Verde","Santa Bárbara do Tugúrio","Santa Cruz de Minas","Santa Cruz de Salinas","Santa Cruz do Escalvado","Santa Efigênia de Minas","Santa Fé de Minas","Santa Helena de Minas","Santa Juliana","Santa Luzia","Santa Margarida","Santa Maria de Itabira","Santa Maria do Salto","Santa Maria do Suaçuí","Santa Rita de Caldas","Santa Rita de Ibitipoca","Santa Rita de Jacutinga","Santa Rita de Minas","Santa Rita do Itueto","Santa Rita do Sapucaí","Santa Rosa da Serra","Santa Vitória","Santana da Vargem","Santana de Cataguases","Santana de Pirapama","Santana do Deserto","Santana do Garambéu","Santana do Jacaré","Santana do Manhuaçu","Santana do Paraíso","Santana do Riacho","Santana dos Montes","Santo Antônio do Amparo","Santo Antônio do Aventureiro","Santo Antônio do Grama","Santo Antônio do Itambé","Santo Antônio do Jacinto","Santo Antônio do Monte","Santo Antônio do Retiro","Santo Antônio do Rio Abaixo","Santo Hipólito","Santos Dumont","Sapucaí-Mirim","Sardoá","Sarzedo","Sem-Peixe","Senador Amaral","Senador Cortes","Senador Firmino","Senador José Bento","Senador Modestino Gonçalves","Senhora de Oliveira","Senhora do Porto","Senhora dos Remédios","Sericita","Seritinga","Serra Azul de Minas","Serra da Saudade","Serra do Salitre","Serra dos Aimorés","Serrania","Serranos","Serranópolis de Minas","Serro","Sete Lagoas","Setubinha","Silveirânia","Silvianópolis","Simonésia","Simão Pereira","Sobrália","Soledade de Minas","São Bento Abade","São Brás do Suaçuí","São Domingos das Dores","São Domingos do Prata","São Francisco","São Francisco de Paula","São Francisco de Sales","São Francisco do Glória","São Félix de Minas","São Geraldo","São Geraldo da Piedade","São Geraldo do Baixio","São Gonçalo do Abaeté","São Gonçalo do Pará","São Gonçalo do Rio Abaixo","São Gonçalo do Rio Preto","São Gonçalo do Sapucaí","São Gotardo","São Joaquim de Bicas","São José da Barra","São José da Lapa","São José da Safira","São José da Varginha","São José do Alegre","São José do Divino","São José do Goiabal","São José do Jacuri","São José do Mantimento","São João Batista do Glória","São João Evangelista","São João Nepomuceno","São João da Lagoa","São João da Mata","São João da Ponte","São João das Missões","São João del Rei","São João do Manhuaçu","São João do Manteninha","São João do Oriente","São João do Pacuí","São João do Paraíso","São Lourenço","São Miguel do Anta","São Pedro da União","São Pedro do Suaçuí","São Pedro dos Ferros","São Romão","São Roque de Minas","São Sebastião da Bela Vista","São Sebastião da Vargem Alegre","São Sebastião do Anta","São Sebastião do Maranhão","São Sebastião do Oeste","São Sebastião do Paraíso","São Sebastião do Rio Preto","São Sebastião do Rio Verde","São Thomé das Letras","São Tiago","São Tomás de Aquino","São Vicente de Minas","Tabuleiro","Taiobeiras","Taparuba","Tapira","Tapiraí","Taquaraçu de Minas","Tarumirim","Teixeiras","Teófilo Otoni","Timóteo","Tiradentes","Tiros","Tocantins","Tocos do Moji","Toledo","Tombos","Três Corações","Três Marias","Três Pontas","Tumiritinga","Tupaciguara","Turmalina","Turvolândia","Ubaporanga","Ubaí","Uberaba","Uberlândia","Ubá","Umburatiba","Unaí","União de Minas","Uruana de Minas","Urucuia","Urucânia","Vargem Alegre","Vargem Bonita","Vargem Grande do Rio Pardo","Varginha","Varjão de Minas","Varzelândia","Vazante","Verdelândia","Veredinha","Vermelho Novo","Veríssimo","Vespasiano","Vieiras","Virgem da Lapa","Virginópolis","Virgolândia","Virgínia","Visconde do Rio Branco","Viçosa","Volta Grande","Várzea da Palma","Wenceslau Braz","Água Boa","Água Comprida","Águas Formosas","Águas Vermelhas"],"PA":["Abaetetuba","Abel Figueiredo","Acará","Afuá","Alenquer","Almeirim","Altamira","Anajás","Ananindeua","Anapu","Augusto Corrêa","Aurora do Pará","Aveiro","Bagre","Baião","Bannach","Barcarena","Belterra","Belém","Benevides","Bom Jesus do Tocantins","Bonito","Bragança","Brasil Novo","Brejo Grande do Araguaia","Breu Branco","Breves","Bujaru","Cachoeira do Arari","Cachoeira do Piriá","Cametá","Canaã dos Carajás","Capanema","Capitão Poço","Castanhal","Chaves","Colares","Conceição do Araguaia","Concórdia do Pará","Cumaru do Norte","Curionópolis","Curralinho","Curuá","Curuçá","Dom Eliseu","Eldorado do Carajás","Faro","Floresta do Araguaia","Garrafão do Norte","Goianésia do Pará","Gurupá","Igarapé-Açu","Igarapé-Miri","Inhangapi","Ipixuna do Pará","Irituia","Itaituba","Itupiranga","Jacareacanga","Jacundá","Juruti","Limoeiro do Ajuru","Magalhães Barata","Marabá","Maracanã","Marapanim","Marituba","Medicilândia","Melgaço","Mocajuba","Moju","Mojuí dos Campos","Monte Alegre","Muaná","Mãe do Rio","Nova Esperança do Piriá","Nova Ipixuna","Nova Timboteua","Novo Progresso","Novo Repartimento","Oeiras do Pará","Oriximiná","Ourilândia do Norte","Ourém","Pacajá","Palestina do Pará","Paragominas","Parauapebas","Pau d'Arco","Peixe-Boi","Piçarra","Placas","Ponta de Pedras","Portel","Porto de Moz","Prainha","Primavera","Quatipuru","Redenção","Rio Maria","Rondon do Pará","Rurópolis","Salinópolis","Salvaterra","Santa Bárbara do Pará","Santa Cruz do Arari","Santa Izabel do Pará","Santa Luzia do Pará","Santa Maria das Barreiras","Santa Maria do Pará","Santana do Araguaia","Santarém","Santarém Novo","Santo Antônio do Tauá","Sapucaia","Senador José Porfírio","Soure","São Caetano de Odivelas","São Domingos do Araguaia","São Domingos do Capim","São Francisco do Pará","São Félix do Xingu","São Geraldo do Araguaia","São João da Ponta","São João de Pirabas","São João do Araguaia","São Miguel do Guamá","São Sebastião da Boa Vista","Tailândia","Terra Alta","Terra Santa","Tomé-Açu","Tracuateua","Trairão","Tucumã","Tucuruí","Ulianópolis","Uruará","Vigia","Viseu","Vitória do Xingu","Xinguara","Água Azul do Norte","Óbidos"],"CE":["Abaiara","Acarape","Acaraú","Acopiara","Aiuaba","Alcântaras","Altaneira","Alto Santo","Amontada","Antonina do Norte","Apuiarés","Aquiraz","Aracati","Aracoiaba","Ararendá","Araripe","Aratuba","Arneiroz","Assaré","Aurora","Baixio","Banabuiú","Barbalha","Barreira","Barro","Barroquinha","Baturité","Beberibe","Bela Cruz","Boa Viagem","Brejo Santo","Camocim","Campos Sales","Canindé","Capistrano","Caridade","Caririaçu","Cariré","Cariús","Carnaubal","Cascavel","Catarina","Catunda","Caucaia","Cedro","Chaval","Chorozinho","Choró","Coreaú","Crateús","Crato","Croatá","Cruz","Deputado Irapuan Pinheiro","Ererê","Eusébio","Farias Brito","Forquilha","Fortaleza","Fortim","Frecheirinha","General Sampaio","Granja","Granjeiro","Graça","Groaíras","Guaiúba","Guaraciaba do Norte","Guaramiranga","Hidrolândia","Horizonte","Ibaretama","Ibiapina","Ibicuitinga","Icapuí","Icó","Iguatu","Independência","Ipaporanga","Ipaumirim","Ipu","Ipueiras","Iracema","Irauçuba","Itaitinga","Itaiçaba","Itapajé","Itapipoca","Itapiúna","Itarema","Itatira","Jaguaretama","Jaguaribara","Jaguaribe","Jaguaruana","Jardim","Jati","Jijoca de Jericoacoara","Juazeiro do Norte","Jucás","Lavras da Mangabeira","Limoeiro do Norte","Madalena","Maracanaú","Maranguape","Marco","Martinópole","Massapê","Mauriti","Meruoca","Milagres","Milhã","Miraíma","Missão Velha","Mombaça","Monsenhor Tabosa","Morada Nova","Moraújo","Morrinhos","Mucambo","Mulungu","Nova Olinda","Nova Russas","Novo Oriente","Ocara","Orós","Pacajus","Pacatuba","Pacoti","Pacujá","Palhano","Palmácia","Paracuru","Paraipaba","Parambu","Paramoti","Pedra Branca","Penaforte","Pentecoste","Pereiro","Pindoretama","Piquet Carneiro","Pires Ferreira","Poranga","Porteiras","Potengi","Potiretama","Quiterianópolis","Quixadá","Quixelô","Quixeramobim","Quixeré","Redenção","Reriutaba","Russas","Saboeiro","Salitre","Santa Quitéria","Santana do Acaraú","Santana do Cariri","Senador Pompeu","Senador Sá","Sobral","Solonópole","São Benedito","São Gonçalo do Amarante","São João do Jaguaribe","São Luís do Curu","Tabuleiro do Norte","Tamboril","Tarrafas","Tauá","Tejuçuoca","Tianguá","Trairi","Tururu","Ubajara","Umari","Umirim","Uruburetama","Uruoca","Varjota","Viçosa do Ceará","Várzea Alegre"],"BA":["Abaré","Abaíra","Acajutiba","Adustina","Aiquara","Alagoinhas","Alcobaça","Almadina","Amargosa","Amélia Rodrigues","América Dourada","Anagé","Andaraí","Andorinha","Angical","Anguera","Antas","Antônio Cardoso","Antônio Gonçalves","Aporá","Apuarema","Aracatu","Araci","Aramari","Arataca","Aratuípe","Araças","Aurelino Leal","Baianópolis","Baixa Grande","Banzaê","Barra","Barra da Estiva","Barra do Choça","Barra do Mendes","Barra do Rocha","Barreiras","Barro Alto","Barro Preto","Barrocas","Belmonte","Belo Campo","Biritinga","Boa Nova","Boa Vista do Tupim","Bom Jesus da Lapa","Bom Jesus da Serra","Boninal","Bonito","Boquira","Botuporã","Brejolândia","Brejões","Brotas de Macaúbas","Brumado","Buerarema","Buritirama","Caatiba","Cabaceiras do Paraguaçu","Cachoeira","Caculé","Caetanos","Caetité","Cafarnaum","Cairu","Caldeirão Grande","Camacan","Camamu","Camaçari","Campo Alegre de Lourdes","Campo Formoso","Canarana","Canavieiras","Candeal","Candeias","Candiba","Cansanção","Canudos","Canápolis","Capela do Alto Alegre","Capim Grosso","Caravelas","Caraíbas","Cardeal da Silva","Carinhanha","Casa Nova","Castro Alves","Catolândia","Catu","Caturama","Caém","Central","Chorrochó","Cipó","Coaraci","Cocos","Conceição da Feira","Conceição do Almeida","Conceição do Coité","Conceição do Jacuípe","Conde","Condeúba","Contendas do Sincorá","Coração de Maria","Cordeiros","Coribe","Coronel João Sá","Correntina","Cotegipe","Cravolândia","Cristópolis","Crisópolis","Cruz das Almas","Curaçá","Cândido Sales","Cícero Dantas","Dias d'Ávila","Dom Basílio","Dom Macedo Costa","Dário Meira","Elísio Medrado","Encruzilhada","Entre Rios","Esplanada","Euclides da Cunha","Eunápolis","Feira da Mata","Feira de Santana","Filadélfia","Firmino Alves","Floresta Azul","Formosa do Rio Preto","Fátima","Gandu","Gavião","Gentio do Ouro","Glória","Gongogi","Governador Mangabeira","Guajeru","Guanambi","Guaratinga","Heliópolis","Iaçu","Ibiassucê","Ibicaraí","Ibicoara","Ibicuí","Ibipeba","Ibipitanga","Ibiquera","Ibirapitanga","Ibirapuã","Ibirataia","Ibitiara","Ibititá","Ibotirama","Ichu","Igaporã","Igrapiúna","Iguaí","Ilhéus","Inhambupe","Ipecaetá","Ipiaú","Ipirá","Ipupiara","Irajuba","Iramaia","Iraquara","Irará","Irecê","Itabela","Itaberaba","Itabuna","Itacaré","Itaeté","Itagi","Itagibá","Itagimirim","Itaguaçu da Bahia","Itaju do Colônia","Itajuípe","Itamaraju","Itamari","Itambé","Itanagra","Itanhém","Itaparica","Itapebi","Itapetinga","Itapicuru","Itapitanga","Itapé","Itaquara","Itarantim","Itatim","Itiruçu","Itiúba","Itororó","Ituaçu","Ituberá","Iuiú","Jaborandi","Jacaraci","Jacobina","Jaguaquara","Jaguarari","Jaguaripe","Jandaíra","Jequié","Jeremoabo","Jiquiriçá","Jitaúna","João Dourado","Juazeiro","Jucuruçu","Jussara","Jussari","Jussiape","Lafaiete Coutinho","Lagoa Real","Laje","Lajedinho","Lajedo do Tabocal","Lajedão","Lamarão","Lapão","Lauro de Freitas","Lençóis","Licínio de Almeida","Livramento de Nossa Senhora","Luís Eduardo Magalhães","Macajuba","Macarani","Macaúbas","Macururé","Madre de Deus","Maetinga","Maiquinique","Mairi","Malhada","Malhada de Pedras","Manoel Vitorino","Mansidão","Maracás","Maragogipe","Maraú","Marcionílio Souza","Mascote","Mata de São João","Matina","Medeiros Neto","Miguel Calmon","Milagres","Mirangaba","Mirante","Monte Santo","Morpará","Morro do Chapéu","Mortugaba","Mucugê","Mucuri","Mulungu do Morro","Mundo Novo","Muniz Ferreira","Muquém de São Francisco","Muritiba","Mutuípe","Nazaré","Nilo Peçanha","Nordestina","Nova Canaã","Nova Fátima","Nova Ibiá","Nova Itarana","Nova Redenção","Nova Soure","Nova Viçosa","Novo Horizonte","Novo Triunfo","Olindina","Oliveira dos Brejinhos","Ouriçangas","Ourolândia","Palmas de Monte Alto","Palmeiras","Paramirim","Paratinga","Paripiranga","Pau Brasil","Paulo Afonso","Pedro Alexandre","Pedrão","Piatã","Pilão Arcado","Pindaí","Pindobaçu","Pintadas","Piraí do Norte","Piripá","Piritiba","Planaltino","Planalto","Pojuca","Ponto Novo","Porto Seguro","Potiraguá","Poções","Prado","Presidente Dutra","Presidente Jânio Quadros","Presidente Tancredo Neves","Pé de Serra","Queimadas","Quijingue","Quixabeira","Rafael Jambeiro","Remanso","Retirolândia","Riacho de Santana","Riachão das Neves","Riachão do Jacuípe","Ribeira do Amparo","Ribeira do Pombal","Ribeirão do Largo","Rio Real","Rio de Contas","Rio do Antônio","Rio do Pires","Rodelas","Ruy Barbosa","Salinas da Margarida","Salvador","Santa Brígida","Santa Bárbara","Santa Cruz Cabrália","Santa Cruz da Vitória","Santa Inês","Santa Luzia","Santa Maria da Vitória","Santa Rita de Cássia","Santa Teresinha","Santaluz","Santana","Santanópolis","Santo Amaro","Santo Antônio de Jesus","Santo Estêvão","Sapeaçu","Saubara","Saúde","Seabra","Sebastião Laranjeiras","Senhor do Bonfim","Sento Sé","Serra Dourada","Serra Preta","Serra do Ramalho","Serrinha","Serrolândia","Simões Filho","Sobradinho","Souto Soares","Sátiro Dias","São Desidério","São Domingos","São Felipe","São Francisco do Conde","São Félix","São Félix do Coribe","São Gabriel","São Gonçalo dos Campos","São José da Vitória","São José do Jacuípe","São Miguel das Matas","São Sebastião do Passé","Sítio do Mato","Sítio do Quinto","Tabocas do Brejo Velho","Tanhaçu","Tanque Novo","Tanquinho","Taperoá","Tapiramutá","Teixeira de Freitas","Teodoro Sampaio","Teofilândia","Teolândia","Terra Nova","Tremedal","Tucano","Uauá","Ubaitaba","Ubatã","Ubaíra","Uibaí","Umburanas","Una","Urandi","Uruçuca","Utinga","Valente","Valença","Varzedo","Vera Cruz","Vereda","Vitória da Conquista","Várzea Nova","Várzea da Roça","Várzea do Poço","Wagner","Wanderley","Wenceslau Guimarães","Xique-Xique","Água Fria","Érico Cardoso"],"PR":["Abatiá","Adrianópolis","Agudos do Sul","Almirante Tamandaré","Altamira do Paraná","Alto Paraná","Alto Paraíso","Alto Piquiri","Altônia","Alvorada do Sul","Amaporã","Ampére","Anahy","Andirá","Antonina","Antônio Olinto","Apucarana","Arapongas","Arapoti","Arapuã","Araruna","Araucária","Ariranha do Ivaí","Assaí","Assis Chateaubriand","Astorga","Atalaia","Balsa Nova","Bandeirantes","Barbosa Ferraz","Barra do Jacaré","Barracão","Bela Vista da Caroba","Bela Vista do Paraíso","Bituruna","Boa Esperança","Boa Esperança do Iguaçu","Boa Ventura de São Roque","Boa Vista da Aparecida","Bocaiúva do Sul","Bom Jesus do Sul","Bom Sucesso","Bom Sucesso do Sul","Borrazópolis","Braganey","Brasilândia do Sul","Cafeara","Cafelândia","Cafezal do Sul","Califórnia","Cambará","Cambira","Cambé","Campina Grande do Sul","Campina da Lagoa","Campina do Simão","Campo Bonito","Campo Largo","Campo Magro","Campo Mourão","Campo do Tenente","Candói","Cantagalo","Capanema","Capitão Leônidas Marques","Carambeí","Carlópolis","Cascavel","Castro","Catanduvas","Centenário do Sul","Cerro Azul","Chopinzinho","Cianorte","Cidade Gaúcha","Clevelândia","Colombo","Colorado","Congonhinhas","Conselheiro Mairinck","Contenda","Corbélia","Cornélio Procópio","Coronel Domingos Soares","Coronel Vivida","Corumbataí do Sul","Cruz Machado","Cruzeiro do Iguaçu","Cruzeiro do Oeste","Cruzeiro do Sul","Cruzmaltina","Curitiba","Curiúva","Cândido de Abreu","Céu Azul","Diamante D'Oeste","Diamante do Norte","Diamante do Sul","Dois Vizinhos","Douradina","Doutor Camargo","Doutor Ulysses","Engenheiro Beltrão","Entre Rios do Oeste","Enéas Marques","Esperança Nova","Espigão Alto do Iguaçu","Farol","Faxinal","Fazenda Rio Grande","Fernandes Pinheiro","Figueira","Flor da Serra do Sul","Floraí","Floresta","Florestópolis","Flórida","Formosa do Oeste","Foz do Iguaçu","Foz do Jordão","Francisco Alves","Francisco Beltrão","Fênix","General Carneiro","Godoy Moreira","Goioerê","Goioxim","Grandes Rios","Guairaçá","Guamiranga","Guapirama","Guaporema","Guaraci","Guaraniaçu","Guarapuava","Guaraqueçaba","Guaratuba","Guaíra","Honório Serpa","Ibaiti","Ibema","Ibiporã","Icaraíma","Iguaraçu","Iguatu","Imbaú","Imbituva","Inajá","Indianópolis","Inácio Martins","Ipiranga","Iporã","Iracema do Oeste","Irati","Iretama","Itaguajé","Itaipulândia","Itambaracá","Itambé","Itapejara d'Oeste","Itaperuçu","Itaúna do Sul","Ivaiporã","Ivatuba","Ivaté","Ivaí","Jaboti","Jacarezinho","Jaguapitã","Jaguariaíva","Jandaia do Sul","Janiópolis","Japira","Japurá","Jardim Alegre","Jardim Olinda","Jataizinho","Jesuítas","Joaquim Távora","Jundiaí do Sul","Juranda","Jussara","Kaloré","Lapa","Laranjal","Laranjeiras do Sul","Leópolis","Lidianópolis","Lindoeste","Loanda","Lobato","Londrina","Luiziana","Lunardelli","Lupionópolis","Mallet","Mamborê","Mandaguari","Mandaguaçu","Mandirituba","Manfrinópolis","Mangueirinha","Manoel Ribas","Marechal Cândido Rondon","Maria Helena","Marialva","Marilena","Mariluz","Marilândia do Sul","Maringá","Maripá","Mariópolis","Marmeleiro","Marquinho","Marumbi","Matelândia","Matinhos","Mato Rico","Mauá da Serra","Medianeira","Mercedes","Mirador","Miraselva","Missal","Moreira Sales","Morretes","Munhoz de Melo","Nossa Senhora das Graças","Nova Aliança do Ivaí","Nova América da Colina","Nova Aurora","Nova Cantu","Nova Esperança","Nova Esperança do Sudoeste","Nova Fátima","Nova Laranjeiras","Nova Londrina","Nova Olímpia","Nova Prata do Iguaçu","Nova Santa Bárbara","Nova Santa Rosa","Nova Tebas","Novo Itacolomi","Ortigueira","Ourizona","Ouro Verde do Oeste","Paiçandu","Palmas","Palmeira","Palmital","Palotina","Paranacity","Paranaguá","Paranapoema","Paranavaí","Paraíso do Norte","Pato Bragado","Pato Branco","Paula Freitas","Paulo Frontin","Peabiru","Perobal","Pinhais","Pinhal de São Bento","Pinhalão","Pinhão","Piraquara","Piraí do Sul","Pitanga","Pitangueiras","Piên","Planaltina do Paraná","Planalto","Ponta Grossa","Pontal do Paraná","Porecatu","Porto Amazonas","Porto Barreiro","Porto Rico","Porto Vitória","Prado Ferreira","Pranchita","Presidente Castelo Branco","Primeiro de Maio","Prudentópolis","Pérola","Pérola d'Oeste","Quarto Centenário","Quatiguá","Quatro Barras","Quatro Pontes","Quedas do Iguaçu","Querência do Norte","Quinta do Sol","Quitandinha","Ramilândia","Rancho Alegre","Rancho Alegre D'Oeste","Realeza","Rebouças","Renascença","Reserva","Reserva do Iguaçu","Ribeirão Claro","Ribeirão do Pinhal","Rio Azul","Rio Bom","Rio Bonito do Iguaçu","Rio Branco do Ivaí","Rio Branco do Sul","Rio Negro","Rolândia","Roncador","Rondon","Rosário do Ivaí","Sabáudia","Salgado Filho","Salto do Itararé","Salto do Lontra","Santa Amélia","Santa Cecília do Pavão","Santa Cruz de Monte Castelo","Santa Fé","Santa Helena","Santa Inês","Santa Isabel do Ivaí","Santa Izabel do Oeste","Santa Lúcia","Santa Maria do Oeste","Santa Mariana","Santa Mônica","Santa Tereza do Oeste","Santa Terezinha de Itaipu","Santana do Itararé","Santo Antônio da Platina","Santo Antônio do Caiuá","Santo Antônio do Paraíso","Santo Antônio do Sudoeste","Santo Inácio","Sapopema","Sarandi","Saudade do Iguaçu","Sengés","Serranópolis do Iguaçu","Sertaneja","Sertanópolis","Siqueira Campos","Sulina","São Carlos do Ivaí","São Jerônimo da Serra","São Jorge d'Oeste","São Jorge do Ivaí","São Jorge do Patrocínio","São José da Boa Vista","São José das Palmeiras","São José dos Pinhais","São João","São João do Caiuá","São João do Ivaí","São João do Triunfo","São Manoel do Paraná","São Mateus do Sul","São Miguel do Iguaçu","São Pedro do Iguaçu","São Pedro do Ivaí","São Pedro do Paraná","São Sebastião da Amoreira","São Tomé","Tamarana","Tamboara","Tapejara","Tapira","Teixeira Soares","Telêmaco Borba","Terra Boa","Terra Rica","Terra Roxa","Tibagi","Tijucas do Sul","Toledo","Tomazina","Três Barras do Paraná","Tunas do Paraná","Tuneiras do Oeste","Tupãssi","Turvo","Ubiratã","Umuarama","Uniflor","União da Vitória","Uraí","Ventania","Vera Cruz do Oeste","Verê","Virmond","Vitorino","Wenceslau Braz","Xambrê","Ângulo"],"SC":["Abdon Batista","Abelardo Luz","Agrolândia","Agronômica","Alfredo Wagner","Alto Bela Vista","Anchieta","Angelina","Anita Garibaldi","Anitápolis","Antônio Carlos","Apiúna","Arabutã","Araquari","Araranguá","Armazém","Arroio Trinta","Arvoredo","Ascurra","Atalanta","Aurora","Balneário Arroio do Silva","Balneário Barra do Sul","Balneário Camboriú","Balneário Gaivota","Balneário Piçarras","Balneário Rincão","Bandeirante","Barra Bonita","Barra Velha","Bela Vista do Toldo","Belmonte","Benedito Novo","Biguaçu","Blumenau","Bocaina do Sul","Bom Jardim da Serra","Bom Jesus","Bom Jesus do Oeste","Bom Retiro","Bombinhas","Botuverá","Braço do Norte","Braço do Trombudo","Brunópolis","Brusque","Caibi","Calmon","Camboriú","Campo Alegre","Campo Belo do Sul","Campo Erê","Campos Novos","Canelinha","Canoinhas","Capinzal","Capivari de Baixo","Capão Alto","Catanduvas","Caxambu do Sul","Caçador","Celso Ramos","Cerro Negro","Chapadão do Lageado","Chapecó","Cocal do Sul","Concórdia","Cordilheira Alta","Coronel Freitas","Coronel Martins","Correia Pinto","Corupá","Criciúma","Cunha Porã","Cunhataí","Curitibanos","Descanso","Dionísio Cerqueira","Dona Emma","Doutor Pedrinho","Entre Rios","Ermo","Erval Velho","Faxinal dos Guedes","Flor do Sertão","Florianópolis","Formosa do Sul","Forquilhinha","Fraiburgo","Frei Rogério","Galvão","Garopaba","Garuva","Gaspar","Governador Celso Ramos","Gravatal","Grão Pará","Guabiruba","Guaraciaba","Guaramirim","Guarujá do Sul","Guatambú","Herval d'Oeste","Ibiam","Ibicaré","Ibirama","Ilhota","Imaruí","Imbituba","Imbuia","Indaial","Iomerê","Ipira","Iporã do Oeste","Ipuaçu","Ipumirim","Iraceminha","Irani","Irati","Irineópolis","Itaiópolis","Itajaí","Itapema","Itapiranga","Itapoá","Ituporanga","Itá","Içara","Jaborá","Jacinto Machado","Jaguaruna","Jaraguá do Sul","Jardinópolis","Joaçaba","Joinville","José Boiteux","Jupiá","Lacerdópolis","Lages","Laguna","Lajeado Grande","Laurentino","Lauro Muller","Lebon Régis","Leoberto Leal","Lindóia do Sul","Lontras","Luiz Alves","Luzerna","Macieira","Mafra","Major Gercino","Major Vieira","Maracajá","Maravilha","Marema","Massaranduba","Matos Costa","Meleiro","Mirim Doce","Modelo","Mondaí","Monte Carlo","Monte Castelo","Morro Grande","Morro da Fumaça","Navegantes","Nova Erechim","Nova Itaberaba","Nova Trento","Nova Veneza","Novo Horizonte","Orleans","Otacílio Costa","Ouro","Ouro Verde","Paial","Painel","Palhoça","Palma Sola","Palmeira","Palmitos","Papanduva","Paraíso","Passo de Torres","Passos Maia","Paulo Lopes","Pedras Grandes","Penha","Peritiba","Pescaria Brava","Petrolândia","Pinhalzinho","Pinheiro Preto","Piratuba","Planalto Alegre","Pomerode","Ponte Alta","Ponte Alta do Norte","Ponte Serrada","Porto Belo","Porto União","Pouso Redondo","Praia Grande","Presidente Castello Branco","Presidente Getúlio","Presidente Nereu","Princesa","Quilombo","Rancho Queimado","Rio Fortuna","Rio Negrinho","Rio Rufino","Rio das Antas","Rio do Campo","Rio do Oeste","Rio do Sul","Rio dos Cedros","Riqueza","Rodeio","Romelândia","Salete","Saltinho","Salto Veloso","Sangão","Santa Cecília","Santa Helena","Santa Rosa de Lima","Santa Rosa do Sul","Santa Terezinha","Santa Terezinha do Progresso","Santiago do Sul","Santo Amaro da Imperatriz","Saudades","Schroeder","Seara","Serra Alta","Siderópolis","Sombrio","Sul Brasil","São Bento do Sul","São Bernardino","São Bonifácio","São Carlos","São Cristovão do Sul","São Domingos","São Francisco do Sul","São Joaquim","São José","São José do Cedro","São José do Cerrito","São João Batista","São João do Itaperiú","São João do Oeste","São João do Sul","São Lourenço do Oeste","São Ludgero","São Martinho","São Miguel da Boa Vista","São Miguel do Oeste","São Pedro de Alcântara","Taió","Tangará","Tigrinhos","Tijucas","Timbé do Sul","Timbó","Timbó Grande","Treviso","Treze Tílias","Treze de Maio","Trombudo Central","Três Barras","Tubarão","Tunápolis","Turvo","União do Oeste","Urubici","Urupema","Urussanga","Vargem","Vargem Bonita","Vargeão","Vidal Ramos","Videira","Vitor Meireles","Witmarsum","Xanxerê","Xavantina","Xaxim","Zortéa","Água Doce","Águas Frias","Águas Mornas","Águas de Chapecó"],"PE":["Abreu e Lima","Afogados da Ingazeira","Afrânio","Agrestina","Alagoinha","Aliança","Altinho","Amaraji","Angelim","Araripina","Araçoiaba","Arcoverde","Barra de Guabiraba","Barreiros","Belo Jardim","Belém de Maria","Belém do São Francisco","Betânia","Bezerros","Bodocó","Bom Conselho","Bom Jardim","Bonito","Brejinho","Brejo da Madre de Deus","Brejão","Buenos Aires","Buíque","Cabo de Santo Agostinho","Cabrobó","Cachoeirinha","Caetés","Calumbi","Calçado","Camaragibe","Camocim de São Félix","Camutanga","Canhotinho","Capoeiras","Carnaubeira da Penha","Carnaíba","Carpina","Caruaru","Casinhas","Catende","Cedro","Chã Grande","Chã de Alegria","Condado","Correntes","Cortês","Cumaru","Cupira","Custódia","Dormentes","Escada","Exu","Feira Nova","Fernando de Noronha","Ferreiros","Flores","Floresta","Frei Miguelinho","Gameleira","Garanhuns","Glória do Goitá","Goiana","Granito","Gravatá","Iati","Ibimirim","Ibirajuba","Igarassu","Iguaracy","Ilha de Itamaracá","Inajá","Ingazeira","Ipojuca","Ipubi","Itacuruba","Itambé","Itapetim","Itapissuma","Itaquitinga","Itaíba","Jaboatão dos Guararapes","Jaqueira","Jataúba","Jatobá","Joaquim Nabuco","João Alfredo","Jucati","Jupi","Jurema","Lagoa Grande","Lagoa de Itaenga","Lagoa do Carro","Lagoa do Ouro","Lagoa dos Gatos","Lajedo","Limoeiro","Macaparana","Machados","Manari","Maraial","Mirandiba","Moreilândia","Moreno","Nazaré da Mata","Olinda","Orobó","Orocó","Ouricuri","Palmares","Palmeirina","Panelas","Paranatama","Parnamirim","Passira","Paudalho","Paulista","Pedra","Pesqueira","Petrolina","Petrolândia","Pombos","Poção","Primavera","Quipapá","Quixaba","Recife","Riacho das Almas","Ribeirão","Rio Formoso","Sairé","Salgadinho","Salgueiro","Saloá","Sanharó","Santa Cruz","Santa Cruz da Baixa Verde","Santa Cruz do Capibaribe","Santa Filomena","Santa Maria da Boa Vista","Santa Maria do Cambucá","Santa Terezinha","Serra Talhada","Serrita","Sertânia","Sirinhaém","Solidão","Surubim","São Benedito do Sul","São Bento do Una","São Caetano","São Joaquim do Monte","São José da Coroa Grande","São José do Belmonte","São José do Egito","São João","São Lourenço da Mata","São Vicente Ferrer","Tabira","Tacaimbó","Tacaratu","Tamandaré","Taquaritinga do Norte","Terezinha","Terra Nova","Timbaúba","Toritama","Tracunhaém","Trindade","Triunfo","Tupanatinga","Tuparetama","Venturosa","Verdejante","Vertente do Lério","Vertentes","Vicência","Vitória de Santo Antão","Xexéu","Água Preta","Águas Belas"],"TO":["Abreulândia","Aguiarnópolis","Aliança do Tocantins","Almas","Alvorada","Ananás","Angico","Aparecida do Rio Negro","Aragominas","Araguacema","Araguanã","Araguatins","Araguaçu","Araguaína","Arapoema","Arraias","Augustinópolis","Aurora do Tocantins","Axixá do Tocantins","Babaçulândia","Bandeirantes do Tocantins","Barra do Ouro","Barrolândia","Bernardo Sayão","Bom Jesus do Tocantins","Brasilândia do Tocantins","Brejinho de Nazaré","Buriti do Tocantins","Cachoeirinha","Campos Lindos","Cariri do Tocantins","Carmolândia","Carrasco Bonito","Caseara","Centenário","Chapada da Natividade","Chapada de Areia","Colinas do Tocantins","Colméia","Combinado","Conceição do Tocantins","Couto Magalhães","Cristalândia","Crixás do Tocantins","Darcinópolis","Dianópolis","Divinópolis do Tocantins","Dois Irmãos do Tocantins","Dueré","Esperantina","Figueirópolis","Filadélfia","Formoso do Araguaia","Fortaleza do Tabocão","Fátima","Goianorte","Goiatins","Guaraí","Gurupi","Ipueiras","Itacajá","Itaguatins","Itapiratins","Itaporã do Tocantins","Jaú do Tocantins","Juarina","Lagoa da Confusão","Lagoa do Tocantins","Lajeado","Lavandeira","Lizarda","Luzinópolis","Marianópolis do Tocantins","Mateiros","Maurilândia do Tocantins","Miracema do Tocantins","Miranorte","Monte Santo do Tocantins","Monte do Carmo","Muricilândia","Natividade","Nazaré","Nova Olinda","Nova Rosalândia","Novo Acordo","Novo Alegre","Novo Jardim","Oliveira de Fátima","Palmas","Palmeirante","Palmeiras do Tocantins","Palmeirópolis","Paranã","Paraíso do Tocantins","Pau D'Arco","Pedro Afonso","Peixe","Pequizeiro","Pindorama do Tocantins","Piraquê","Pium","Ponte Alta do Bom Jesus","Ponte Alta do Tocantins","Porto Alegre do Tocantins","Porto Nacional","Praia Norte","Presidente Kennedy","Pugmil","Recursolândia","Riachinho","Rio Sono","Rio da Conceição","Rio dos Bois","Sampaio","Sandolândia","Santa Fé do Araguaia","Santa Maria do Tocantins","Santa Rita do Tocantins","Santa Rosa do Tocantins","Santa Tereza do Tocantins","Santa Terezinha do Tocantins","Silvanópolis","Sucupira","São Bento do Tocantins","São Félix do Tocantins","São Miguel do Tocantins","São Salvador do Tocantins","São Sebastião do Tocantins","São Valério","Sítio Novo do Tocantins","Taguatinga","Taipas do Tocantins","Talismã","Tocantinópolis","Tocantínia","Tupirama","Tupiratins","Wanderlândia","Xambioá"],"MA":["Afonso Cunha","Alcântara","Aldeias Altas","Altamira do Maranhão","Alto Alegre do Maranhão","Alto Alegre do Pindaré","Alto Parnaíba","Amapá do Maranhão","Amarante do Maranhão","Anajatuba","Anapurus","Apicum-Açu","Araguanã","Araioses","Arame","Arari","Axixá","Açailândia","Bacabal","Bacabeira","Bacuri","Bacurituba","Balsas","Barra do Corda","Barreirinhas","Barão de Grajaú","Bela Vista do Maranhão","Belágua","Benedito Leite","Bequimão","Bernardo do Mearim","Boa Vista do Gurupi","Bom Jardim","Bom Jesus das Selvas","Bom Lugar","Brejo","Brejo de Areia","Buriti","Buriti Bravo","Buriticupu","Buritirana","Cachoeira Grande","Cajapió","Cajari","Campestre do Maranhão","Cantanhede","Capinzal do Norte","Carolina","Carutapera","Caxias","Cedral","Central do Maranhão","Centro Novo do Maranhão","Centro do Guilherme","Chapadinha","Cidelândia","Codó","Coelho Neto","Colinas","Conceição do Lago-Açu","Coroatá","Cururupu","Cândido Mendes","Davinópolis","Dom Pedro","Duque Bacelar","Esperantinópolis","Estreito","Feira Nova do Maranhão","Fernando Falcão","Formosa da Serra Negra","Fortaleza dos Nogueiras","Fortuna","Godofredo Viana","Gonçalves Dias","Governador Archer","Governador Edison Lobão","Governador Eugênio Barros","Governador Luiz Rocha","Governador Newton Bello","Governador Nunes Freire","Grajaú","Graça Aranha","Guimarães","Humberto de Campos","Icatu","Igarapé Grande","Igarapé do Meio","Imperatriz","Itaipava do Grajaú","Itapecuru Mirim","Itinga do Maranhão","Jatobá","Jenipapo dos Vieiras","Joselândia","João Lisboa","Junco do Maranhão","Lago Verde","Lago da Pedra","Lago do Junco","Lago dos Rodrigues","Lagoa Grande do Maranhão","Lagoa do Mato","Lajeado Novo","Lima Campos","Loreto","Luís Domingues","Magalhães de Almeida","Maracaçumé","Marajá do Sena","Maranhãozinho","Mata Roma","Matinha","Matões","Matões do Norte","Milagres do Maranhão","Mirador","Miranda do Norte","Mirinzal","Montes Altos","Monção","Morros","Nina Rodrigues","Nova Colinas","Nova Iorque","Nova Olinda do Maranhão","Olho d'Água das Cunhãs","Olinda Nova do Maranhão","Palmeirândia","Paraibano","Parnarama","Passagem Franca","Pastos Bons","Paulino Neves","Paulo Ramos","Paço do Lumiar","Pedreiras","Pedro do Rosário","Penalva","Peri Mirim","Peritoró","Pindaré-Mirim","Pinheiro","Pio XII","Pirapemas","Porto Franco","Porto Rico do Maranhão","Poção de Pedras","Presidente Dutra","Presidente Juscelino","Presidente Médici","Presidente Sarney","Presidente Vargas","Primeira Cruz","Raposa","Riachão","Ribamar Fiquene","Rosário","Sambaíba","Santa Filomena do Maranhão","Santa Helena","Santa Inês","Santa Luzia","Santa Luzia do Paruá","Santa Quitéria do Maranhão","Santa Rita","Santana do Maranhão","Santo Amaro do Maranhão","Santo Antônio dos Lopes","Satubinha","Senador Alexandre Costa","Senador La Rocque","Serrano do Maranhão","Sucupira do Norte","Sucupira do Riachão","São Benedito do Rio Preto","São Bento","São Bernardo","São Domingos do Azeitão","São Domingos do Maranhão","São Francisco do Brejão","São Francisco do Maranhão","São Félix de Balsas","São José de Ribamar","São José dos Basílios","São João Batista","São João do Carú","São João do Paraíso","São João do Soter","São João dos Patos","São Luís","São Luís Gonzaga do Maranhão","São Mateus do Maranhão","São Pedro da Água Branca","São Pedro dos Crentes","São Raimundo das Mangabeiras","São Raimundo do Doca Bezerra","São Roberto","São Vicente Ferrer","Sítio Novo","Tasso Fragoso","Timbiras","Timon","Trizidela do Vale","Tufilândia","Tuntum","Turiaçu","Turilândia","Tutóia","Urbano Santos","Vargem Grande","Viana","Vila Nova dos Martírios","Vitorino Freire","Vitória do Mearim","Zé Doca","Água Doce do Maranhão"],"RN":["Acari","Afonso Bezerra","Alexandria","Almino Afonso","Alto do Rodrigues","Angicos","Antônio Martins","Apodi","Areia Branca","Arês","Augusto Severo (Campo Grande)","Açu","Baraúna","Barcelona","Baía Formosa","Bento Fernandes","Bodó","Bom Jesus","Brejinho","Caicó","Caiçara do Norte","Caiçara do Rio do Vento","Campo Redondo","Canguaretama","Caraúbas","Carnaubais","Carnaúba dos Dantas","Ceará-Mirim","Cerro Corá","Coronel Ezequiel","Coronel João Pessoa","Cruzeta","Currais Novos","Doutor Severiano","Encanto","Equador","Espírito Santo","Extremoz","Felipe Guerra","Fernando Pedroza","Florânia","Francisco Dantas","Frutuoso Gomes","Galinhos","Goianinha","Governador Dix-Sept Rosado","Grossos","Guamaré","Ielmo Marinho","Ipanguaçu","Ipueira","Itajá","Itaú","Jandaíra","Janduís","Januário Cicco (Boa Saúde)","Japi","Jardim de Angicos","Jardim de Piranhas","Jardim do Seridó","Jaçanã","José da Penha","João Câmara","João Dias","Jucurutu","Jundiá","Lagoa Nova","Lagoa Salgada","Lagoa d'Anta","Lagoa de Pedras","Lagoa de Velhos","Lajes","Lajes Pintadas","Lucrécia","Luís Gomes","Macau","Macaíba","Major Sales","Marcelino Vieira","Martins","Maxaranguape","Messias Targino","Montanhas","Monte Alegre","Monte das Gameleiras","Mossoró","Natal","Nova Cruz","Nísia Floresta","Olho-d'Água do Borges","Ouro Branco","Paraná","Parazinho","Paraú","Parelhas","Parnamirim","Passa e Fica","Passagem","Patu","Pau dos Ferros","Pedra Grande","Pedra Preta","Pedro Avelino","Pedro Velho","Pendências","Pilões","Portalegre","Porto do Mangue","Poço Branco","Pureza","Rafael Fernandes","Rafael Godeiro","Riacho da Cruz","Riacho de Santana","Riachuelo","Rio do Fogo","Rodolfo Fernandes","Ruy Barbosa","Santa Cruz","Santa Maria","Santana do Matos","Santana do Seridó","Santo Antônio","Senador Elói de Souza","Senador Georgino Avelino","Serra Caiada","Serra Negra do Norte","Serra de São Bento","Serra do Mel","Serrinha","Serrinha dos Pintos","Severiano Melo","São Bento do Norte","São Bento do Trairí","São Fernando","São Francisco do Oeste","São Gonçalo do Amarante","São José de Mipibu","São José do Campestre","São José do Seridó","São João do Sabugi","São Miguel","São Miguel do Gostoso","São Paulo do Potengi","São Pedro","São Rafael","São Tomé","São Vicente","Sítio Novo","Taboleiro Grande","Taipu","Tangará","Tenente Ananias","Tenente Laurentino Cruz","Tibau","Tibau do Sul","Timbaúba dos Batistas","Touros","Triunfo Potiguar","Umarizal","Upanema","Venha-Ver","Vera Cruz","Vila Flor","Viçosa","Várzea","Água Nova"],"PI":["Acauã","Agricolândia","Alagoinha do Piauí","Alegrete do Piauí","Alto Longá","Altos","Alvorada do Gurguéia","Amarante","Angical do Piauí","Antônio Almeida","Anísio de Abreu","Aroazes","Aroeiras do Itaim","Arraial","Assunção do Piauí","Avelino Lopes","Baixa Grande do Ribeiro","Barra D'Alcântara","Barras","Barreiras do Piauí","Barro Duro","Batalha","Bela Vista do Piauí","Belém do Piauí","Beneditinos","Bertolínia","Betânia do Piauí","Boa Hora","Bocaina","Bom Jesus","Bom Princípio do Piauí","Bonfim do Piauí","Boqueirão do Piauí","Brasileira","Brejo do Piauí","Buriti dos Lopes","Buriti dos Montes","Cabeceiras do Piauí","Cajazeiras do Piauí","Cajueiro da Praia","Caldeirão Grande do Piauí","Campinas do Piauí","Campo Alegre do Fidalgo","Campo Grande do Piauí","Campo Largo do Piauí","Campo Maior","Canavieira","Canto do Buriti","Capitão Gervásio Oliveira","Capitão de Campos","Caracol","Caraúbas do Piauí","Caridade do Piauí","Castelo do Piauí","Caxingó","Cocal","Cocal de Telha","Cocal dos Alves","Coivaras","Colônia do Gurguéia","Colônia do Piauí","Conceição do Canindé","Coronel José Dias","Corrente","Cristalândia do Piauí","Cristino Castro","Curimatá","Currais","Curral Novo do Piauí","Curralinhos","Demerval Lobão","Dirceu Arcoverde","Dom Expedito Lopes","Dom Inocêncio","Domingos Mourão","Elesbão Veloso","Eliseu Martins","Esperantina","Fartura do Piauí","Flores do Piauí","Floresta do Piauí","Floriano","Francinópolis","Francisco Ayres","Francisco Macedo","Francisco Santos","Fronteiras","Geminiano","Gilbués","Guadalupe","Guaribas","Hugo Napoleão","Ilha Grande","Inhuma","Ipiranga do Piauí","Isaías Coelho","Itainópolis","Itaueira","Jacobina do Piauí","Jaicós","Jardim do Mulato","Jatobá do Piauí","Jerumenha","Joaquim Pires","Joca Marques","José de Freitas","João Costa","Juazeiro do Piauí","Jurema","Júlio Borges","Lagoa Alegre","Lagoa de São Francisco","Lagoa do Barro do Piauí","Lagoa do Piauí","Lagoa do Sítio","Lagoinha do Piauí","Landri Sales","Luzilândia","Luís Correia","Madeiro","Manoel Emídio","Marcolândia","Marcos Parente","Massapê do Piauí","Matias Olímpio","Miguel Alves","Miguel Leão","Milton Brandão","Monsenhor Gil","Monsenhor Hipólito","Monte Alegre do Piauí","Morro Cabeça no Tempo","Morro do Chapéu do Piauí","Murici dos Portelas","Nazaré do Piauí","Nazária","Nossa Senhora de Nazaré","Nossa Senhora dos Remédios","Nova Santa Rita","Novo Oriente do Piauí","Novo Santo Antônio","Oeiras","Olho D'Água do Piauí","Padre Marcos","Paes Landim","Pajeú do Piauí","Palmeira do Piauí","Palmeirais","Paquetá","Parnaguá","Parnaíba","Passagem Franca do Piauí","Patos do Piauí","Pau D'Arco do Piauí","Paulistana","Pavussu","Pedro II","Pedro Laurentino","Picos","Pimenteiras","Pio IX","Piracuruca","Piripiri","Porto","Porto Alegre do Piauí","Prata do Piauí","Queimada Nova","Redenção do Gurguéia","Regeneração","Riacho Frio","Ribeira do Piauí","Ribeiro Gonçalves","Rio Grande do Piauí","Santa Cruz do Piauí","Santa Cruz dos Milagres","Santa Filomena","Santa Luz","Santa Rosa do Piauí","Santana do Piauí","Santo Antônio de Lisboa","Santo Antônio dos Milagres","Santo Inácio do Piauí","Sebastião Barros","Sebastião Leal","Sigefredo Pacheco","Simplício Mendes","Simões","Socorro do Piauí","Sussuapara","São Braz do Piauí","São Francisco de Assis do Piauí","São Francisco do Piauí","São Félix do Piauí","São Gonçalo do Gurguéia","São Gonçalo do Piauí","São José do Divino","São José do Peixe","São José do Piauí","São João da Canabrava","São João da Fronteira","São João da Serra","São João da Varjota","São João do Arraial","São João do Piauí","São Julião","São Lourenço do Piauí","São Luis do Piauí","São Miguel da Baixa Grande","São Miguel do Fidalgo","São Miguel do Tapuio","São Pedro do Piauí","São Raimundo Nonato","Tamboril do Piauí","Tanque do Piauí","Teresina","União","Uruçuí","Valença do Piauí","Vera Mendes","Vila Nova do Piauí","Várzea Branca","Várzea Grande","Wall Ferraz","Água Branca"],"RS":["Aceguá","Agudo","Ajuricaba","Alecrim","Alegrete","Alegria","Almirante Tamandaré do Sul","Alpestre","Alto Alegre","Alto Feliz","Alvorada","Amaral Ferrador","Ametista do Sul","André da Rocha","Anta Gorda","Antônio Prado","Arambaré","Araricá","Aratiba","Arroio Grande","Arroio do Meio","Arroio do Padre","Arroio do Sal","Arroio do Tigre","Arroio dos Ratos","Arvorezinha","Augusto Pestana","Bagé","Balneário Pinhal","Barra Funda","Barra do Guarita","Barra do Quaraí","Barra do Ribeiro","Barra do Rio Azul","Barracão","Barros Cassal","Barão","Barão de Cotegipe","Barão do Triunfo","Benjamin Constant do Sul","Bento Gonçalves","Boa Vista das Missões","Boa Vista do Buricá","Boa Vista do Cadeado","Boa Vista do Incra","Boa Vista do Sul","Bom Jesus","Bom Princípio","Bom Progresso","Bom Retiro do Sul","Boqueirão do Leão","Bossoroca","Bozano","Braga","Brochier","Butiá","Cacequi","Cachoeira do Sul","Cachoeirinha","Cacique Doble","Caibaté","Caiçara","Camaquã","Camargo","Cambará do Sul","Campestre da Serra","Campina das Missões","Campinas do Sul","Campo Bom","Campo Novo","Campos Borges","Candelária","Candiota","Canela","Canguçu","Canoas","Canudos do Vale","Capela de Santana","Capitão","Capivari do Sul","Capão Bonito do Sul","Capão da Canoa","Capão do Cipó","Capão do Leão","Carazinho","Caraá","Carlos Barbosa","Carlos Gomes","Casca","Caseiros","Catuípe","Caxias do Sul","Caçapava do Sul","Centenário","Cerrito","Cerro Branco","Cerro Grande","Cerro Grande do Sul","Cerro Largo","Chapada","Charqueadas","Charrua","Chiapetta","Chuvisca","Chuí","Cidreira","Ciríaco","Colinas","Colorado","Condor","Constantina","Coqueiro Baixo","Coqueiros do Sul","Coronel Barros","Coronel Bicaco","Coronel Pilar","Cotiporã","Coxilha","Crissiumal","Cristal","Cristal do Sul","Cruz Alta","Cruzaltense","Cruzeiro do Sul","Cândido Godói","David Canabarro","Derrubadas","Dezesseis de Novembro","Dilermando de Aguiar","Dois Irmãos","Dois Irmãos das Missões","Dois Lajeados","Dom Feliciano","Dom Pedrito","Dom Pedro de Alcântara","Dona Francisca","Doutor Maurício Cardoso","Doutor Ricardo","Eldorado do Sul","Encantado","Encruzilhada do Sul","Engenho Velho","Entre Rios do Sul","Entre-Ijuís","Erebango","Erechim","Ernestina","Erval Grande","Erval Seco","Esmeralda","Esperança do Sul","Espumoso","Estação","Esteio","Estrela","Estrela Velha","Estância Velha","Eugênio de Castro","Fagundes Varela","Farroupilha","Faxinal do Soturno","Faxinalzinho","Fazenda Vilanova","Feliz","Flores da Cunha","Floriano Peixoto","Fontoura Xavier","Formigueiro","Forquetinha","Fortaleza dos Valos","Frederico Westphalen","Garibaldi","Garruchos","Gaurama","General Câmara","Gentil","Getúlio Vargas","Giruá","Glorinha","Gramado","Gramado Xavier","Gramado dos Loureiros","Gravataí","Guabiju","Guaporé","Guarani das Missões","Guaíba","Harmonia","Herval","Herveiras","Horizontina","Hulha Negra","Humaitá","Ibarama","Ibiaçá","Ibiraiaras","Ibirapuitã","Ibirubá","Igrejinha","Ijuí","Ilópolis","Imbé","Imigrante","Independência","Inhacorá","Ipiranga do Sul","Ipê","Iraí","Itaara","Itacurubi","Itapuca","Itaqui","Itati","Itatiba do Sul","Ivorá","Ivoti","Jaboticaba","Jacuizinho","Jacutinga","Jaguari","Jaguarão","Jaquirana","Jari","Jóia","Júlio de Castilhos","Lagoa Bonita do Sul","Lagoa Vermelha","Lagoa dos Três Cantos","Lagoão","Lajeado","Lajeado do Bugre","Lavras do Sul","Liberato Salzano","Lindolfo Collor","Linha Nova","Machadinho","Mampituba","Manoel Viana","Maquiné","Maratá","Marau","Marcelino Ramos","Mariana Pimentel","Mariano Moro","Marques de Souza","Mata","Mato Castelhano","Mato Leitão","Mato Queimado","Maximiliano de Almeida","Maçambará","Minas do Leão","Miraguaí","Montauri","Monte Alegre dos Campos","Monte Belo do Sul","Montenegro","Mormaço","Morrinhos do Sul","Morro Redondo","Morro Reuter","Mostardas","Muitos Capões","Muliterno","Muçum","Nicolau Vergueiro","Nonoai","Nova Alvorada","Nova Araçá","Nova Bassano","Nova Boa Vista","Nova Bréscia","Nova Candelária","Nova Esperança do Sul","Nova Hartz","Nova Palma","Nova Petrópolis","Nova Prata","Nova Pádua","Nova Ramada","Nova Roma do Sul","Nova Santa Rita","Novo Barreiro","Novo Cabrais","Novo Hamburgo","Novo Machado","Novo Tiradentes","Novo Xingu","Não-Me-Toque","Osório","Paim Filho","Palmares do Sul","Palmeira das Missões","Palmitinho","Panambi","Pantano Grande","Paraí","Paraíso do Sul","Pareci Novo","Parobé","Passa Sete","Passo Fundo","Passo do Sobrado","Paulo Bento","Paverama","Pedras Altas","Pedro Osório","Pejuçara","Pelotas","Picada Café","Pinhal","Pinhal Grande","Pinhal da Serra","Pinheirinho do Vale","Pinheiro Machado","Pinto Bandeira","Pirapó","Piratini","Planalto","Ponte Preta","Pontão","Porto Alegre","Porto Lucena","Porto Mauá","Porto Vera Cruz","Porto Xavier","Portão","Pouso Novo","Poço das Antas","Presidente Lucena","Progresso","Protásio Alves","Putinga","Quaraí","Quatro Irmãos","Quevedos","Quinze de Novembro","Redentora","Relvado","Restinga Sêca","Rio Grande","Rio Pardo","Rio dos Índios","Riozinho","Roca Sales","Rodeio Bonito","Rolador","Rolante","Ronda Alta","Rondinha","Roque Gonzales","Rosário do Sul","Sagrada Família","Saldanha Marinho","Salto do Jacuí","Salvador das Missões","Salvador do Sul","Sananduva","Sant'Ana do Livramento","Santa Bárbara do Sul","Santa Cecília do Sul","Santa Clara do Sul","Santa Cruz do Sul","Santa Margarida do Sul","Santa Maria","Santa Maria do Herval","Santa Rosa","Santa Tereza","Santa Vitória do Palmar","Santana da Boa Vista","Santiago","Santo Antônio da Patrulha","Santo Antônio das Missões","Santo Antônio do Palma","Santo Antônio do Planalto","Santo Augusto","Santo Cristo","Santo Expedito do Sul","Santo Ângelo","Sapiranga","Sapucaia do Sul","Sarandi","Seberi","Sede Nova","Segredo","Selbach","Senador Salgado Filho","Sentinela do Sul","Serafina Corrêa","Sertão","Sertão Santana","Sete de Setembro","Severiano de Almeida","Silveira Martins","Sinimbu","Sobradinho","Soledade","São Borja","São Domingos do Sul","São Francisco de Assis","São Francisco de Paula","São Gabriel","São Jerônimo","São Jorge","São José das Missões","São José do Herval","São José do Hortêncio","São José do Inhacorá","São José do Norte","São José do Ouro","São José do Sul","São José dos Ausentes","São João da Urtiga","São João do Polêsine","São Leopoldo","São Lourenço do Sul","São Luiz Gonzaga","São Marcos","São Martinho","São Martinho da Serra","São Miguel das Missões","São Nicolau","São Paulo das Missões","São Pedro da Serra","São Pedro das Missões","São Pedro do Butiá","São Pedro do Sul","São Sebastião do Caí","São Sepé","São Valentim","São Valentim do Sul","São Valério do Sul","São Vendelino","São Vicente do Sul","Sério","Tabaí","Tapejara","Tapera","Tapes","Taquara","Taquari","Taquaruçu do Sul","Tavares","Tenente Portela","Terra de Areia","Teutônia","Tio Hugo","Tiradentes do Sul","Toropi","Torres","Tramandaí","Travesseiro","Trindade do Sul","Triunfo","Três Arroios","Três Cachoeiras","Três Coroas","Três Forquilhas","Três Palmeiras","Três Passos","Três de Maio","Tucunduva","Tunas","Tupanci do Sul","Tupanciretã","Tupandi","Tuparendi","Turuçu","Ubiretama","Unistalda","União da Serra","Uruguaiana","Vacaria","Vale Real","Vale Verde","Vale do Sol","Vanini","Venâncio Aires","Vera Cruz","Veranópolis","Vespasiano Corrêa","Viadutos","Viamão","Vicente Dutra","Victor Graeff","Vila Flores","Vila Lângaro","Vila Maria","Vila Nova do Sul","Vista Alegre","Vista Alegre do Prata","Vista Gaúcha","Vitória das Missões","Westfália","Xangri-lá","Água Santa","Áurea"],"MT":["Acorizal","Alta Floresta","Alto Araguaia","Alto Boa Vista","Alto Garças","Alto Paraguai","Alto Taquari","Apiacás","Araguaiana","Araguainha","Araputanga","Arenápolis","Aripuanã","Barra do Bugres","Barra do Garças","Barão de Melgaço","Boa Esperança do Norte","Bom Jesus do Araguaia","Brasnorte","Campinápolis","Campo Novo do Parecis","Campo Verde","Campos de Júlio","Canabrava do Norte","Canarana","Carlinda","Castanheira","Chapada dos Guimarães","Cláudia","Cocalinho","Colniza","Colíder","Comodoro","Confresa","Conquista D'Oeste","Cotriguaçu","Cuiabá","Curvelândia","Cáceres","Denise","Diamantino","Dom Aquino","Feliz Natal","Figueirópolis D'Oeste","Gaúcha do Norte","General Carneiro","Glória D'Oeste","Guarantã do Norte","Guiratinga","Indiavaí","Ipiranga do Norte","Itanhangá","Itaúba","Itiquira","Jaciara","Jangada","Jauru","Juara","Juruena","Juscimeira","Juína","Lambari D'Oeste","Lucas do Rio Verde","Luciara","Marcelândia","Matupá","Mirassol d'Oeste","Nobres","Nortelândia","Nossa Senhora do Livramento","Nova Bandeirantes","Nova Brasilândia","Nova Canaã do Norte","Nova Guarita","Nova Lacerda","Nova Marilândia","Nova Maringá","Nova Monte Verde","Nova Mutum","Nova Nazaré","Nova Olímpia","Nova Santa Helena","Nova Ubiratã","Nova Xavantina","Novo Horizonte do Norte","Novo Mundo","Novo Santo Antônio","Novo São Joaquim","Paranatinga","Paranaíta","Pedra Preta","Peixoto de Azevedo","Planalto da Serra","Poconé","Pontal do Araguaia","Ponte Branca","Pontes e Lacerda","Porto Alegre do Norte","Porto Esperidião","Porto Estrela","Porto dos Gaúchos","Poxoréu","Primavera do Leste","Querência","Reserva do Cabaçal","Ribeirão Cascalheira","Ribeirãozinho","Rio Branco","Rondolândia","Rondonópolis","Rosário Oeste","Salto do Céu","Santa Carmem","Santa Cruz do Xingu","Santa Rita do Trivelato","Santa Terezinha","Santo Afonso","Santo Antônio do Leste","Santo Antônio do Leverger","Sapezal","Serra Nova Dourada","Sinop","Sorriso","São Félix do Araguaia","São José do Povo","São José do Rio Claro","São José do Xingu","São José dos Quatro Marcos","São Pedro da Cipa","Tabaporã","Tangará da Serra","Tapurah","Terra Nova do Norte","Tesouro","Torixoréu","União do Sul","Vale de São Domingos","Vera","Vila Bela da Santíssima Trindade","Vila Rica","Várzea Grande","Água Boa"],"AC":["Acrelândia","Assis Brasil","Brasiléia","Bujari","Capixaba","Cruzeiro do Sul","Epitaciolândia","Feijó","Jordão","Manoel Urbano","Marechal Thaumaturgo","Mâncio Lima","Plácido de Castro","Porto Acre","Porto Walter","Rio Branco","Rodrigues Alves","Santa Rosa do Purus","Sena Madureira","Senador Guiomard","Tarauacá","Xapuri"],"SP":["Adamantina","Adolfo","Aguaí","Agudos","Alambari","Alfredo Marcondes","Altair","Altinópolis","Alto Alegre","Alumínio","Alvinlândia","Americana","Amparo","Américo Brasiliense","Américo de Campos","Analândia","Andradina","Angatuba","Anhembi","Anhumas","Aparecida","Aparecida d'Oeste","Apiaí","Aramina","Arandu","Arapeí","Araraquara","Araras","Araçariguama","Araçatuba","Araçoiaba da Serra","Arco-Íris","Arealva","Areias","Areiópolis","Ariranha","Artur Nogueira","Arujá","Aspásia","Assis","Atibaia","Auriflama","Avanhandava","Avaré","Avaí","Bady Bassitt","Balbinos","Bananal","Barbosa","Bariri","Barra Bonita","Barra do Chapéu","Barra do Turvo","Barretos","Barrinha","Barueri","Barão de Antonina","Bastos","Batatais","Bauru","Bebedouro","Bento de Abreu","Bernardino de Campos","Bertioga","Bilac","Birigui","Biritiba-Mirim","Boa Esperança do Sul","Bocaina","Bofete","Boituva","Bom Jesus dos Perdões","Bom Sucesso de Itararé","Boracéia","Borborema","Borebi","Borá","Botucatu","Bragança Paulista","Braúna","Brejo Alegre","Brodowski","Brotas","Buri","Buritama","Buritizal","Bálsamo","Cabreúva","Cabrália Paulista","Cachoeira Paulista","Caconde","Cafelândia","Caiabu","Caieiras","Caiuá","Cajamar","Cajati","Cajobi","Cajuru","Campina do Monte Alegre","Campinas","Campo Limpo Paulista","Campos Novos Paulista","Campos do Jordão","Cananéia","Canas","Canitar","Capela do Alto","Capivari","Capão Bonito","Caraguatatuba","Carapicuíba","Cardoso","Casa Branca","Castilho","Catanduva","Catiguá","Caçapava","Cedral","Cerqueira César","Cerquilho","Cesário Lange","Charqueada","Chavantes","Clementina","Colina","Colômbia","Conchal","Conchas","Cordeirópolis","Coroados","Coronel Macedo","Corumbataí","Cosmorama","Cosmópolis","Cotia","Cravinhos","Cristais Paulista","Cruzeiro","Cruzália","Cubatão","Cunha","Cássia dos Coqueiros","Cândido Mota","Cândido Rodrigues","Descalvado","Diadema","Dirce Reis","Divinolândia","Dobrada","Dois Córregos","Dolcinópolis","Dourado","Dracena","Duartina","Dumont","Echaporã","Eldorado","Elias Fausto","Elisiário","Embaúba","Embu das Artes","Embu-Guaçu","Emilianópolis","Engenheiro Coelho","Espírito Santo do Pinhal","Espírito Santo do Turvo","Estiva Gerbi","Estrela d'Oeste","Estrela do Norte","Euclides da Cunha Paulista","Fartura","Fernando Prestes","Fernandópolis","Fernão","Ferraz de Vasconcelos","Flora Rica","Floreal","Florínia","Flórida Paulista","Franca","Francisco Morato","Franco da Rocha","Gabriel Monteiro","Garça","Gastão Vidigal","Gavião Peixoto","General Salgado","Getulina","Glicério","Guaimbê","Guaiçara","Guapiara","Guapiaçu","Guaraci","Guarani d'Oeste","Guarantã","Guararapes","Guararema","Guaratinguetá","Guaraçaí","Guareí","Guariba","Guarujá","Guarulhos","Guará","Guatapará","Guaíra","Guzolândia","Gália","Herculândia","Holambra","Hortolândia","Iacanga","Iacri","Iaras","Ibaté","Ibirarema","Ibirá","Ibitinga","Ibiúna","Icém","Iepê","Igarapava","Igaratá","Igaraçu do Tietê","Iguape","Ilha Comprida","Ilha Solteira","Ilhabela","Indaiatuba","Indiana","Indiaporã","Inúbia Paulista","Ipaussu","Iperó","Ipeúna","Ipiguá","Iporanga","Ipuã","Iracemápolis","Irapuru","Irapuã","Itaberá","Itajobi","Itaju","Itanhaém","Itapecerica da Serra","Itapetininga","Itapeva","Itapevi","Itapira","Itapirapuã Paulista","Itaporanga","Itapura","Itapuí","Itaquaquecetuba","Itararé","Itariri","Itatiba","Itatinga","Itaí","Itaóca","Itirapina","Itirapuã","Itobi","Itu","Itupeva","Ituverava","Itápolis","Jaborandi","Jaboticabal","Jacareí","Jaci","Jacupiranga","Jaguariúna","Jales","Jambeiro","Jandira","Jardinópolis","Jarinu","Jaú","Jeriquara","Joanópolis","José Bonifácio","João Ramalho","Jumirim","Jundiaí","Junqueirópolis","Juquitiba","Juquiá","Júlio Mesquita","Lagoinha","Laranjal Paulista","Lavrinhas","Lavínia","Leme","Lençóis Paulista","Limeira","Lindóia","Lins","Lorena","Lourdes","Louveira","Lucianópolis","Lucélia","Luiziânia","Lupércio","Lutécia","Luís Antônio","Macatuba","Macaubal","Macedônia","Magda","Mairinque","Mairiporã","Manduri","Marabá Paulista","Maracaí","Marapoama","Marinópolis","Mariápolis","Martinópolis","Marília","Matão","Mauá","Mendonça","Meridiano","Mesópolis","Miguelópolis","Mineiros do Tietê","Mira Estrela","Miracatu","Mirandópolis","Mirante do Paranapanema","Mirassol","Mirassolândia","Mococa","Mogi Guaçu","Mogi Mirim","Mogi das Cruzes","Mombuca","Mongaguá","Monte Alegre do Sul","Monte Alto","Monte Aprazível","Monte Azul Paulista","Monte Castelo","Monte Mor","Monteiro Lobato","Monções","Morro Agudo","Morungaba","Motuca","Murutinga do Sul","Nantes","Narandiba","Natividade da Serra","Nazaré Paulista","Neves Paulista","Nhandeara","Nipoã","Nova Aliança","Nova Campina","Nova Canaã Paulista","Nova Castilho","Nova Europa","Nova Granada","Nova Guataporanga","Nova Independência","Nova Luzitânia","Nova Odessa","Novais","Novo Horizonte","Nuporanga","Ocauçu","Olímpia","Onda Verde","Oriente","Orindiúva","Orlândia","Osasco","Oscar Bressane","Osvaldo Cruz","Ourinhos","Ouro Verde","Ouroeste","Pacaembu","Palestina","Palmares Paulista","Palmeira d'Oeste","Palmital","Panorama","Paraguaçu Paulista","Paraibuna","Paranapanema","Paranapuã","Parapuã","Paraíso","Pardinho","Pariquera-Açu","Parisi","Patrocínio Paulista","Paulicéia","Paulistânia","Paulo de Faria","Paulínia","Pederneiras","Pedra Bela","Pedranópolis","Pedregulho","Pedreira","Pedrinhas Paulista","Pedro de Toledo","Penápolis","Pereira Barreto","Pereiras","Peruíbe","Piacatu","Piedade","Pilar do Sul","Pindamonhangaba","Pindorama","Pinhalzinho","Piquerobi","Piquete","Piracaia","Piracicaba","Piraju","Pirajuí","Pirangi","Pirapora do Bom Jesus","Pirapozinho","Pirassununga","Piratininga","Pitangueiras","Planalto","Platina","Poloni","Pompéia","Pongaí","Pontal","Pontalinda","Pontes Gestal","Populina","Porangaba","Porto Feliz","Porto Ferreira","Potim","Potirendaba","Poá","Pracinha","Pradópolis","Praia Grande","Pratânia","Presidente Alves","Presidente Bernardes","Presidente Epitácio","Presidente Prudente","Presidente Venceslau","Promissão","Quadra","Quatá","Queiroz","Queluz","Quintana","Rafard","Rancharia","Redenção da Serra","Regente Feijó","Reginópolis","Registro","Restinga","Ribeira","Ribeirão Bonito","Ribeirão Branco","Ribeirão Corrente","Ribeirão Grande","Ribeirão Pires","Ribeirão Preto","Ribeirão do Sul","Ribeirão dos Índios","Rifaina","Rincão","Rinópolis","Rio Claro","Rio Grande da Serra","Rio das Pedras","Riolândia","Riversul","Rosana","Roseira","Rubinéia","Rubiácea","Sabino","Sagres","Sales","Sales Oliveira","Salesópolis","Salmourão","Saltinho","Salto","Salto Grande","Salto de Pirapora","Sandovalina","Santa Adélia","Santa Albertina","Santa Branca","Santa Bárbara d'Oeste","Santa Clara d'Oeste","Santa Cruz da Conceição","Santa Cruz da Esperança","Santa Cruz das Palmeiras","Santa Cruz do Rio Pardo","Santa Ernestina","Santa Fé do Sul","Santa Gertrudes","Santa Isabel","Santa Lúcia","Santa Maria da Serra","Santa Mercedes","Santa Rita d'Oeste","Santa Rita do Passa Quatro","Santa Rosa de Viterbo","Santa Salete","Santana da Ponte Pensa","Santana de Parnaíba","Santo Anastácio","Santo André","Santo Antônio da Alegria","Santo Antônio de Posse","Santo Antônio do Aracanguá","Santo Antônio do Jardim","Santo Antônio do Pinhal","Santo Expedito","Santos","Santópolis do Aguapeí","Sarapuí","Sarutaiá","Sebastianópolis do Sul","Serra Azul","Serra Negra","Serrana","Sertãozinho","Sete Barras","Severínia","Silveiras","Socorro","Sorocaba","Sud Mennucci","Sumaré","Suzano","Suzanápolis","São Bento do Sapucaí","São Bernardo do Campo","São Caetano do Sul","São Carlos","São Francisco","São Joaquim da Barra","São José da Bela Vista","São José do Barreiro","São José do Rio Pardo","São José do Rio Preto","São José dos Campos","São João da Boa Vista","São João das Duas Pontes","São João de Iracema","São João do Pau d'Alho","São Lourenço da Serra","São Luiz do Paraitinga","São Manuel","São Miguel Arcanjo","São Paulo","São Pedro","São Pedro do Turvo","São Roque","São Sebastião","São Sebastião da Grama","São Simão","São Vicente","Tabapuã","Tabatinga","Taboão da Serra","Taciba","Taguaí","Taiaçu","Taiúva","Tambaú","Tanabi","Tapiratiba","Tapiraí","Taquaral","Taquaritinga","Taquarituba","Taquarivaí","Tarabai","Tarumã","Tatuí","Taubaté","Tejupá","Teodoro Sampaio","Terra Roxa","Tietê","Timburi","Torre de Pedra","Torrinha","Trabiju","Tremembé","Três Fronteiras","Tuiuti","Tupi Paulista","Tupã","Turiúba","Turmalina","Ubarana","Ubatuba","Ubirajara","Uchoa","União Paulista","Uru","Urupês","Urânia","Valentim Gentil","Valinhos","Valparaíso","Vargem","Vargem Grande Paulista","Vargem Grande do Sul","Vera Cruz","Vinhedo","Viradouro","Vista Alegre do Alto","Vitória Brasil","Votorantim","Votuporanga","Várzea Paulista","Zacarias","Águas da Prata","Águas de Lindóia","Águas de Santa Bárbara","Águas de São Pedro","Álvares Florence","Álvares Machado","Álvaro de Carvalho","Óleo"],"ES":["Afonso Cláudio","Alegre","Alfredo Chaves","Alto Rio Novo","Anchieta","Apiacá","Aracruz","Atilio Vivacqua","Baixo Guandu","Barra de São Francisco","Boa Esperança","Bom Jesus do Norte","Brejetuba","Cachoeiro de Itapemirim","Cariacica","Castelo","Colatina","Conceição da Barra","Conceição do Castelo","Divino de São Lourenço","Domingos Martins","Dores do Rio Preto","Ecoporanga","Fundão","Governador Lindenberg","Guarapari","Guaçuí","Ibatiba","Ibiraçu","Ibitirama","Iconha","Irupi","Itaguaçu","Itapemirim","Itarana","Iúna","Jaguaré","Jerônimo Monteiro","João Neiva","Laranja da Terra","Linhares","Mantenópolis","Marataízes","Marechal Floriano","Marilândia","Mimoso do Sul","Montanha","Mucurici","Muniz Freire","Muqui","Nova Venécia","Pancas","Pedro Canário","Pinheiros","Piúma","Ponto Belo","Presidente Kennedy","Rio Bananal","Rio Novo do Sul","Santa Leopoldina","Santa Maria de Jetibá","Santa Teresa","Serra","Sooretama","São Domingos do Norte","São Gabriel da Palha","São José do Calçado","São Mateus","São Roque do Canaã","Vargem Alta","Venda Nova do Imigrante","Viana","Vila Pavão","Vila Valério","Vila Velha","Vitória","Água Doce do Norte","Águia Branca"],"PB":["Aguiar","Alagoa Grande","Alagoa Nova","Alagoinha","Alcantil","Algodão de Jandaíra","Alhandra","Amparo","Aparecida","Arara","Araruna","Araçagi","Areia","Areia de Baraúnas","Areial","Aroeiras","Assunção","Bananeiras","Baraúna","Barra de Santa Rosa","Barra de Santana","Barra de São Miguel","Bayeux","Baía da Traição","Belém","Belém do Brejo do Cruz","Bernardino Batista","Boa Ventura","Boa Vista","Bom Jesus","Bom Sucesso","Bonito de Santa Fé","Boqueirão","Borborema","Brejo do Cruz","Brejo dos Santos","Caaporã","Cabaceiras","Cabedelo","Cachoeira dos Índios","Cacimba de Areia","Cacimba de Dentro","Cacimbas","Caiçara","Cajazeiras","Cajazeirinhas","Caldas Brandão","Camalaú","Campina Grande","Capim","Caraúbas","Carrapateira","Casserengue","Catingueira","Catolé do Rocha","Caturité","Conceição","Condado","Conde","Congo","Coremas","Coxixola","Cruz do Espírito Santo","Cubati","Cuitegi","Cuité","Cuité de Mamanguape","Curral Velho","Curral de Cima","Damião","Desterro","Diamante","Dona Inês","Duas Estradas","Emas","Esperança","Fagundes","Frei Martinho","Gado Bravo","Guarabira","Gurinhém","Gurjão","Ibiara","Igaracy","Imaculada","Ingá","Itabaiana","Itaporanga","Itapororoca","Itatuba","Jacaraú","Jericó","Joca Claudino","João Pessoa","Juarez Távora","Juazeirinho","Junco do Seridó","Juripiranga","Juru","Lagoa","Lagoa Seca","Lagoa de Dentro","Lastro","Livramento","Logradouro","Lucena","Malta","Mamanguape","Manaíra","Marcação","Mari","Marizópolis","Massaranduba","Mataraca","Matinhas","Mato Grosso","Maturéia","Mogeiro","Montadas","Monte Horebe","Monteiro","Mulungu","Mãe d'Água","Natuba","Nazarezinho","Nova Floresta","Nova Olinda","Nova Palmeira","Olho d'Água","Olivedos","Ouro Velho","Parari","Passagem","Patos","Paulista","Pedra Branca","Pedra Lavrada","Pedras de Fogo","Pedro Régis","Piancó","Picuí","Pilar","Pilões","Pilõezinhos","Pirpirituba","Pitimbu","Pocinhos","Pombal","Poço Dantas","Poço de José de Moura","Prata","Princesa Isabel","Puxinanã","Queimadas","Quixabá","Remígio","Riacho de Santo Antônio","Riacho dos Cavalos","Riachão","Riachão do Bacamarte","Riachão do Poço","Rio Tinto","Salgadinho","Salgado de São Félix","Santa Cecília","Santa Cruz","Santa Helena","Santa Inês","Santa Luzia","Santa Rita","Santa Teresinha","Santana de Mangueira","Santana dos Garrotes","Santo André","Sapé","Serra Branca","Serra Grande","Serra Redonda","Serra da Raiz","Serraria","Sertãozinho","Sobrado","Soledade","Solânea","Sossêgo","Sousa","Sumé","São Bentinho","São Bento","São Domingos","São Domingos do Cariri","São Francisco","São José da Lagoa Tapada","São José de Caiana","São José de Espinharas","São José de Piranhas","São José de Princesa","São José do Bonfim","São José do Brejo do Cruz","São José do Sabugi","São José dos Cordeiros","São José dos Ramos","São João do Cariri","São João do Rio do Peixe","São João do Tigre","São Mamede","São Miguel de Taipu","São Sebastião de Lagoa de Roça","São Sebastião do Umbuzeiro","São Vicente do Seridó","Tacima","Taperoá","Tavares","Teixeira","Tenório","Triunfo","Uiraúna","Umbuzeiro","Vieirópolis","Vista Serrana","Várzea","Zabelê","Água Branca"],"AL":["Anadia","Arapiraca","Atalaia","Barra de Santo Antônio","Barra de São Miguel","Batalha","Belo Monte","Belém","Boca da Mata","Branquinha","Cacimbinhas","Cajueiro","Campestre","Campo Alegre","Campo Grande","Canapi","Capela","Carneiros","Chã Preta","Coité do Nóia","Colônia Leopoldina","Coqueiro Seco","Coruripe","Craíbas","Delmiro Gouveia","Dois Riachos","Estrela de Alagoas","Feira Grande","Feliz Deserto","Flexeiras","Girau do Ponciano","Ibateguara","Igaci","Igreja Nova","Inhapi","Jacaré dos Homens","Jacuípe","Japaratinga","Jaramataia","Jequiá da Praia","Joaquim Gomes","Jundiá","Junqueiro","Lagoa da Canoa","Limoeiro de Anadia","Maceió","Major Isidoro","Mar Vermelho","Maragogi","Maravilha","Marechal Deodoro","Maribondo","Mata Grande","Matriz de Camaragibe","Messias","Minador do Negrão","Monteirópolis","Murici","Novo Lino","Olho d'Água Grande","Olho d'Água das Flores","Olho d'Água do Casado","Olivença","Ouro Branco","Palestina","Palmeira dos Índios","Pariconha","Paripueira","Passo de Camaragibe","Paulo Jacinto","Penedo","Piaçabuçu","Pilar","Pindoba","Piranhas","Porto Calvo","Porto Real do Colégio","Porto de Pedras","Poço das Trincheiras","Pão de Açúcar","Quebrangulo","Rio Largo","Roteiro","Santa Luzia do Norte","Santana do Ipanema","Santana do Mundaú","Satuba","Senador Rui Palmeira","São Brás","São José da Laje","São José da Tapera","São Luís do Quitunde","São Miguel dos Campos","São Miguel dos Milagres","São Sebastião","Tanque d'Arca","Taquarana","Teotônio Vilela","Traipu","União dos Palmares","Viçosa","Água Branca"],"MS":["Alcinópolis","Amambai","Anastácio","Anaurilândia","Angélica","Antônio João","Aparecida do Taboado","Aquidauana","Aral Moreira","Bandeirantes","Bataguassu","Batayporã","Bela Vista","Bodoquena","Bonito","Brasilândia","Caarapó","Camapuã","Campo Grande","Caracol","Cassilândia","Chapadão do Sul","Corguinho","Coronel Sapucaia","Corumbá","Costa Rica","Coxim","Deodápolis","Dois Irmãos do Buriti","Douradina","Dourados","Eldorado","Figueirão","Fátima do Sul","Glória de Dourados","Guia Lopes da Laguna","Iguatemi","Inocência","Itaporã","Itaquiraí","Ivinhema","Japorã","Jaraguari","Jardim","Jateí","Juti","Ladário","Laguna Carapã","Maracaju","Miranda","Mundo Novo","Naviraí","Nioaque","Nova Alvorada do Sul","Nova Andradina","Novo Horizonte do Sul","Paranaíba","Paranhos","Paraíso das Águas","Pedro Gomes","Ponta Porã","Porto Murtinho","Ribas do Rio Pardo","Rio Brilhante","Rio Negro","Rio Verde de Mato Grosso","Rochedo","Santa Rita do Pardo","Selvíria","Sete Quedas","Sidrolândia","Sonora","São Gabriel do Oeste","Tacuru","Taquarussu","Terenos","Três Lagoas","Vicentina","Água Clara"],"RO":["Alta Floresta D'Oeste","Alto Alegre dos Parecis","Alto Paraíso","Alvorada D'Oeste","Ariquemes","Buritis","Cabixi","Cacaulândia","Cacoal","Campo Novo de Rondônia","Candeias do Jamari","Castanheiras","Cerejeiras","Chupinguaia","Colorado do Oeste","Corumbiara","Costa Marques","Cujubim","Espigão D'Oeste","Governador Jorge Teixeira","Guajará-Mirim","Itapuã do Oeste","Jaru","Ji-Paraná","Machadinho D'Oeste","Ministro Andreazza","Mirante da Serra","Monte Negro","Nova Brasilândia D'Oeste","Nova Mamoré","Nova União","Novo Horizonte do Oeste","Ouro Preto do Oeste","Parecis","Pimenta Bueno","Pimenteiras do Oeste","Porto Velho","Presidente Médici","Primavera de Rondônia","Rio Crespo","Rolim de Moura","Santa Luzia D'Oeste","Seringueiras","São Felipe D'Oeste","São Francisco do Guaporé","São Miguel do Guaporé","Teixeirópolis","Theobroma","Urupá","Vale do Anari","Vale do Paraíso","Vilhena"],"RR":["Alto Alegre","Amajari","Boa Vista","Bonfim","Cantá","Caracaraí","Caroebe","Iracema","Mucajaí","Normandia","Pacaraima","Rorainópolis","São João da Baliza","São Luiz","Uiramutã"],"AM":["Alvarães","Amaturá","Anamã","Anori","Apuí","Atalaia do Norte","Autazes","Barcelos","Barreirinha","Benjamin Constant","Beruri","Boa Vista do Ramos","Boca do Acre","Borba","Caapiranga","Canutama","Carauari","Careiro","Careiro da Várzea","Coari","Codajás","Eirunepé","Envira","Fonte Boa","Guajará","Humaitá","Ipixuna","Iranduba","Itacoatiara","Itamarati","Itapiranga","Japurá","Juruá","Jutaí","Lábrea","Manacapuru","Manaquiri","Manaus","Manicoré","Maraã","Maués","Nhamundá","Nova Olinda do Norte","Novo Airão","Novo Aripuanã","Parintins","Pauini","Presidente Figueiredo","Rio Preto da Eva","Santa Isabel do Rio Negro","Santo Antônio do Içá","Silves","São Gabriel da Cachoeira","São Paulo de Olivença","São Sebastião do Uatumã","Tabatinga","Tapauá","Tefé","Tonantins","Uarini","Urucará","Urucurituba"],"AP":["Amapá","Calçoene","Cutias","Ferreira Gomes","Itaubal","Laranjal do Jari","Macapá","Mazagão","Oiapoque","Pedra Branca do Amapari","Porto Grande","Pracuúba","Santana","Serra do Navio","Tartarugalzinho","Vitória do Jari"],"SE":["Amparo de São Francisco","Aquidabã","Aracaju","Arauá","Areia Branca","Barra dos Coqueiros","Boquim","Brejo Grande","Campo do Brito","Canhoba","Canindé de São Francisco","Capela","Carira","Carmópolis","Cedro de São João","Cristinápolis","Cumbe","Divina Pastora","Estância","Feira Nova","Frei Paulo","Gararu","General Maynard","Gracho Cardoso","Ilha das Flores","Indiaroba","Itabaiana","Itabaianinha","Itabi","Itaporanga d'Ajuda","Japaratuba","Japoatã","Lagarto","Laranjeiras","Macambira","Malhada dos Bois","Malhador","Maruim","Moita Bonita","Monte Alegre de Sergipe","Muribeca","Neópolis","Nossa Senhora Aparecida","Nossa Senhora da Glória","Nossa Senhora das Dores","Nossa Senhora de Lourdes","Nossa Senhora do Socorro","Pacatuba","Pedra Mole","Pedrinhas","Pinhão","Pirambu","Porto da Folha","Poço Redondo","Poço Verde","Propriá","Riachuelo","Riachão do Dantas","Ribeirópolis","Rosário do Catete","Salgado","Santa Luzia do Itanhy","Santa Rosa de Lima","Santana do São Francisco","Santo Amaro das Brotas","Simão Dias","Siriri","São Cristóvão","São Domingos","São Francisco","São Miguel do Aleixo","Telha","Tobias Barreto","Tomar do Geru","Umbaúba"],"RJ":["Angra dos Reis","Aperibé","Araruama","Areal","Armação dos Búzios","Arraial do Cabo","Barra Mansa","Barra do Piraí","Belford Roxo","Bom Jardim","Bom Jesus do Itabapoana","Cabo Frio","Cachoeiras de Macacu","Cambuci","Campos dos Goytacazes","Cantagalo","Carapebus","Cardoso Moreira","Carmo","Casimiro de Abreu","Comendador Levy Gasparian","Conceição de Macabu","Cordeiro","Duas Barras","Duque de Caxias","Engenheiro Paulo de Frontin","Guapimirim","Iguaba Grande","Itaboraí","Itaguaí","Italva","Itaocara","Itaperuna","Itatiaia","Japeri","Laje do Muriaé","Macaé","Macuco","Magé","Mangaratiba","Maricá","Mendes","Mesquita","Miguel Pereira","Miracema","Natividade","Nilópolis","Niterói","Nova Friburgo","Nova Iguaçu","Paracambi","Paraty","Paraíba do Sul","Paty do Alferes","Petrópolis","Pinheiral","Piraí","Porciúncula","Porto Real","Quatis","Queimados","Quissamã","Resende","Rio Bonito","Rio Claro","Rio das Flores","Rio das Ostras","Rio de Janeiro","Santa Maria Madalena","Santo Antônio de Pádua","Sapucaia","Saquarema","Seropédica","Silva Jardim","Sumidouro","São Fidélis","São Francisco de Itabapoana","São Gonçalo","São José de Ubá","São José do Vale do Rio Preto","São João da Barra","São João de Meriti","São Pedro da Aldeia","São Sebastião do Alto","Tanguá","Teresópolis","Trajano de Moraes","Três Rios","Valença","Varre-Sai","Vassouras","Volta Redonda"],"DF":["Brasília"]};
+
+// ============ Persistência ============
+const store = {
+  get(k,def){ try{ return JSON.parse(localStorage.getItem(k)) ?? def; }catch(e){ return def; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let contatos = store.get("lh_contatos", {});      // {id: {..., status}}
+let theme = store.get("lh_theme", "light");
+let dayCount = store.get("lh_daycount", {date:"", n:0});
+let emails = store.get("lh_emails", {});          // {id: "email digitado/editado manualmente"}
+
+// ============ Estado ============
+let view = "site";
+let leads = [];
+let filtro = "Todos";
+let categoria = "";
+let modalLead = null, modalVariant = "A";
+let uf = store.get("lh_uf","PR");
+let cidade = store.get("lh_cidade","Ponta Grossa");
+
+// ============ Catálogos ============
+const SITE_PRESETS = ["Restaurantes","Padarias","Academias","Oficinas mecânicas","Clínicas odontológicas","Salões de beleza","Pet shops","Lojas de roupa","Borracharias","Marmorarias"];
+const SST_PRESETS = ["Metalúrgicas","Construtoras","Madeireiras","Frigoríficos","Serralherias","Transportadoras","Indústrias","Supermercados","Postos de combustível","Oficinas mecânicas","Gráficas","Hospitais"];
+
+const TEMP = {
+  sem:{score:100,label:"Sem site",cor:"#dc2626",bg:"#fef2f2",txt:"Quente"},
+  social:{score:82,label:"Só rede social",cor:"#ea580c",bg:"#fff7ed",txt:"Quente"},
+  fraco:{score:55,label:"Site sem segurança",cor:"#d97706",bg:"#fffbeb",txt:"Morno"},
+  tem:{score:18,label:"Já tem site",cor:"#64748b",bg:"#f1f5f9",txt:"Frio"}
+};
+const SST_TIER = {
+  alto:{cor:"#dc2626",bg:"#fef2f2",label:"Alto potencial",txt:"Quente"},
+  medio:{cor:"#d97706",bg:"#fffbeb",label:"Médio potencial",txt:"Morno"},
+  base:{cor:"#64748b",bg:"#f1f5f9",label:"Potencial base",txt:"Frio"}
+};
+const STATUS = ["Novo","Em conversa","Vendido","Não aceitou"];
+const SCOR = {"Novo":"#0f766e","Em conversa":"#2563eb","Vendido":"#16a34a","Não aceitou":"#9ca3af"};
+
+// ============ Classificação ============
+function classSite(site){
+  if(!site) return "sem";
+  if(/instagram\.com|facebook\.com|linktr\.ee|linktree|wa\.me|api\.whatsapp/i.test(site)) return "social";
+  if(/^http:\/\//i.test(site)) return "fraco";
+  return "tem";
+}
+function tierSST(cat){
+  const c=(cat||"").toLowerCase();
+  if(/metal|metalúrg|metalurg|construt|obra|madeir|serralh|solda|caldeir|frigorí|frigori|quím|quim|transport|plástic|plastic|cerâm|ceram|fundi|usinag|indúst|indust|fábric|fabric|gráf|graf|marmor|pré-mold|premold|tinta|borrach|pedreir|elétric|eletric|telhad|estrutur/.test(c)) return "alto";
+  if(/supermerc|mercado|hospital|clínic|clinic|hotel|posto|combust|lavand|panific|açoug|acoug|distribu|atacad|oficin|autopeç|autopec|farmác|farmac|laticín|laticin|padar|restaurante industrial|cozinha industrial/.test(c)) return "medio";
+  return "base";
+}
+function scoreSST(cat, reviews){
+  const t=tierSST(cat);
+  const base = t==="alto"?80 : t==="medio"?50 : 25;
+  const boost = Math.min(Math.round((reviews||0)/15), 18);
+  return {tier:t, score:Math.min(base+boost,100)};
+}
+
+// ============ E-mail (busca real no site da empresa) ============
+function dominioDe(site){
+  if(!site) return "";
+  if(/instagram\.com|facebook\.com|linktr\.ee|linktree|wa\.me|api\.whatsapp/i.test(site)) return "";
+  try{
+    let h = site.replace(/^https?:\/\//i,"").replace(/^www\./i,"").split("/")[0].split("?")[0].split(":")[0];
+    return h && h.includes(".") ? h.toLowerCase() : "";
+  }catch(e){ return ""; }
+}
+function emailManual(id){ return emails[id]; }
+function emailDe(l){
+  if(!l) return "";
+  const man = emailManual(l.id);
+  if(man!==undefined) return man;
+  return l.emailReal || "";
+}
+function ehEmailAutomatico(l){ return emailManual(l.id)===undefined && !!(l&&l.emailReal); }
+function salvarEmail(id, val){ emails[id]=val; store.set("lh_emails", emails); }
+function mailtoLink(l, variant){
+  const em=emailDe(l); if(!em || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return "";
+  const assunto = l.modo==="sst" ? "Protecwork Treinamentos — Segurança do Trabalho" : "Proposta de site";
+  return "mailto:"+em+"?subject="+encodeURIComponent(assunto)+"&body="+encodeURIComponent(msgDe(l,variant));
+}
+
+const EMAIL_CACHE_TTL = 60*24*60*60*1000; // 60 dias
+function cacheEmailGet(dominio){
+  const c=store.get("lh_email_cache_v1",{});
+  const e=c[dominio];
+  if(e && (Date.now()-e.at)<EMAIL_CACHE_TTL) return e;
+  return null;
+}
+function cacheEmailSet(dominio, email){
+  const c=store.get("lh_email_cache_v1",{});
+  c[dominio]={ email: email||null, at: Date.now() };
+  store.set("lh_email_cache_v1", c);
+}
+async function buscarEmailReal(site, forcar){
+  const dominio=dominioDe(site);
+  if(!dominio) return null;
+  if(!forcar){
+    const cached=cacheEmailGet(dominio);
+    if(cached) return cached.email;
+  }
+  try{
+    const r=await fetch("/api/scrape-email?url="+encodeURIComponent(site));
+    const data=await r.json();
+    const email=(data && data.email) ? data.email : null;
+    cacheEmailSet(dominio, email);
+    return email;
+  }catch(e){ return null; }
+}
+function emailBtnHtml(l){
+  const manual=emailManual(l.id);
+  if(manual!==undefined){
+    const mto=mailtoLink(l,"A");
+    return mto ? `<a class="email" id="emailbtn-${l.id}" href="${mto}" target="_blank">E-mail</a>` : `<span class="ghost" id="emailbtn-${l.id}" style="opacity:.5;cursor:pointer" onclick="abrir('${l.id}')">Sem e-mail</span>`;
+  }
+  if(!l.site) return `<span class="ghost" id="emailbtn-${l.id}" style="opacity:.5;cursor:pointer" onclick="abrir('${l.id}')">Sem e-mail</span>`;
+  if(l.emailStatus==="loading") return `<span class="ghost" id="emailbtn-${l.id}" style="opacity:.6">Buscando e-mail...</span>`;
+  const mto=mailtoLink(l,"A");
+  if(mto) return `<a class="email" id="emailbtn-${l.id}" href="${mto}" target="_blank" title="E-mail encontrado no site da empresa">E-mail</a>`;
+  return `<span class="ghost" id="emailbtn-${l.id}" style="opacity:.5;cursor:pointer" onclick="abrir('${l.id}')">Sem e-mail</span>`;
+}
+function atualizarCardEmail(l){
+  const el=document.getElementById("emailbtn-"+l.id);
+  if(el) el.outerHTML=emailBtnHtml(l);
+  if(modalLead && modalLead.id===l.id && document.getElementById("overlay").classList.contains("show")){
+    if(emailManual(l.id)===undefined){
+      const em=document.getElementById("memail");
+      if(em) em.value=emailDe(l);
+    }
+    pintarMsg();
+  }
+}
+async function buscarEmailsDosLeads(){
+  const alvos=leads.filter(l=>l.site && l.emailStatus==="loading");
+  const CONCURRENCY=5;
+  let idx=0;
+  async function worker(){
+    while(idx<alvos.length){
+      const l=alvos[idx++];
+      const email=await buscarEmailReal(l.site);
+      l.emailReal=email||"";
+      l.emailStatus=email?"found":"notfound";
+      atualizarCardEmail(l);
+    }
+  }
+  const workers=[]; for(let i=0;i<CONCURRENCY;i++) workers.push(worker());
+  await Promise.all(workers);
+}
+
+// ============ Mensagens ============
+function acaoSite(cat){
+  const c=(cat||"").toLowerCase();
+  if(c.includes("restaur")||c.includes("lanch")||c.includes("pizz")) return "escolher onde comer";
+  if(c.includes("padar")) return "achar uma padaria perto";
+  if(c.includes("academ")) return "escolher onde treinar";
+  if(c.includes("oficin")||c.includes("mecân")||c.includes("borrach")) return "achar um serviço de confiança";
+  if(c.includes("odont")||c.includes("dent")) return "escolher um dentista";
+  if(c.includes("salão")||c.includes("salao")||c.includes("beleza")||c.includes("barbe")) return "marcar um horário";
+  if(c.includes("pet")) return "comprar pro pet";
+  if(c.includes("loja")||c.includes("roupa")) return "achar uma loja";
+  return "encontrar e escolher vocês";
+}
+function msgSite(l){
+  const a=acaoSite(l.categoria);
+  const av=l.rating?` (${l.rating}★, ${l.reviews} avaliações)`:"";
+  const m={
+    sem:`Olá! Encontrei o ${l.nome} no Google${av}, mas vi que ainda não tem um site próprio. Hoje muita gente pesquisa no Google antes de ${a}, e um site simples ajuda a ser encontrado e passar mais credibilidade. Posso te mandar uma prévia de como ficaria, sem compromisso?`,
+    social:`Olá! Vi o ${l.nome} no Google e notei que vocês usam a rede social como site. Funciona, mas um site próprio aparece direto no Google, não depende do algoritmo da rede e passa mais profissionalismo pra quem procura ${a}. Quer ver uma prévia?`,
+    fraco:`Olá! Encontrei o ${l.nome} no Google. Vocês têm site, mas reparei que ele está sem o cadeado de segurança (HTTPS), o que afasta clientes e prejudica no Google. Posso te mostrar como deixá-lo moderno e seguro?`,
+    tem:`Olá! Vi o ${l.nome} no Google. Vocês já têm site — se quiser modernizá-lo, melhorar o desempenho no Google ou adicionar agendamento/pedidos online, posso apresentar algumas ideias, sem compromisso.`
+  };
+  return m[l.siteStatus]||m.tem;
+}
+function msgSST(l, variant){
+  const nome = l.nome ? ` (${l.nome})` : "";
+  const A = `Olá! Somos da Protecwork Treinamentos, especializada em Segurança do Trabalho em Ponta Grossa. Empresas do seu segmento têm obrigações legais com as NRs — treinamentos, laudos e documentação. Posso fazer um diagnóstico rápido e gratuito do que a sua empresa${nome} precisa pra ficar 100% regular. Tem 5 minutos pra eu te explicar?`;
+  const B = `Olá! Aqui é da Protecwork Treinamentos (Segurança do Trabalho). A fiscalização do trabalho tem intensificado as autuações, e empresas do seu ramo são obrigadas a manter treinamentos das NRs e laudos em dia — a multa por irregularidade costuma sair bem mais cara que a regularização. Cuidamos de treinamentos, laudos e consultoria pra você. Posso te passar como funciona?`;
+  const C = `Olá! Somos a Protecwork Treinamentos, de Ponta Grossa, especializada em Segurança do Trabalho. Oferecemos treinamentos das NRs, laudos técnicos e consultoria completa pra manter sua empresa regular e seus colaboradores seguros. Trabalhamos com empresas do seu segmento e montamos um pacote sob medida. Posso enviar mais informações?`;
+  return ({A,B,C})[variant] || A;
+}
+function msgDe(l, variant){ return l.modo==="sst" ? msgSST(l, variant||"A") : msgSite(l); }
+
+function waLink(l, variant){
+  if(!l.telefone) return "";
+  let d=l.telefone.replace(/\D/g,"");
+  if(!d.startsWith("55")) d="55"+d;
+  return "https://wa.me/"+d+"?text="+encodeURIComponent(msgDe(l, variant));
+}
+
+// ============ Tema ============
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", theme);
+  const ic=document.getElementById("themeIcon");
+  if(theme==="dark"){
+    ic.innerHTML='<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  } else {
+    ic.innerHTML='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>';
+  }
+}
+document.getElementById("themeBtn").onclick=()=>{ theme=theme==="dark"?"light":"dark"; store.set("lh_theme",theme); applyTheme(); };
+
+// ============ Drawer ============
+const drawer=document.getElementById("drawer"), scrim=document.getElementById("scrim");
+function openDrawer(){ drawer.classList.add("show"); scrim.classList.add("show"); }
+function closeDrawer(){ drawer.classList.remove("show"); scrim.classList.remove("show"); }
+document.getElementById("menuBtn").onclick=openDrawer;
+scrim.onclick=closeDrawer;
+document.querySelectorAll(".ditem").forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll(".ditem").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on");
+    view=b.dataset.view; filtro="Todos";
+    closeDrawer(); render();
+  };
+});
+
+// ============ Contagem do dia ============
+function bumpCount(){
+  const hoje=new Date().toISOString().slice(0,10);
+  if(dayCount.date!==hoje){ dayCount={date:hoje,n:0}; }
+  dayCount.n++; store.set("lh_daycount",dayCount);
+}
+function hojeN(){ const hoje=new Date().toISOString().slice(0,10); return dayCount.date===hoje?dayCount.n:0; }
+
+// ============ Salvar contato ============
+function salvarContato(l, status){
+  contatos[l.id]={ id:l.id, nome:l.nome, telefone:l.telefone, endereco:l.endereco, site:l.site||"",
+    categoria:l.categoria, modo:l.modo, siteStatus:l.siteStatus||null, rating:l.rating, reviews:l.reviews,
+    maps:l.maps, status:status, at:Date.now(), emailReal:l.emailReal||"" };
+  store.set("lh_contatos",contatos);
+}
+function statusDe(id){ return contatos[id] ? contatos[id].status : "Novo"; }
+
+// ============ Estados e Cidades (base local, sem internet) ============
+function nomeUF(sigla){ const e=BR_ESTADOS.find(x=>x[0]===sigla); return e?e[1]:sigla; }
+function popularUF(){
+  const sel=document.getElementById("ufSel"); if(!sel) return;
+  sel.innerHTML=BR_ESTADOS.map(([sig,nome])=>`<option value="${sig}" ${sig===uf?"selected":""}>${nome}</option>`).join("");
+  sel.onchange=()=>{
+    uf=sel.value; store.set("lh_uf",uf);
+    popularCidades(true);
+    render();
+  };
+}
+function popularCidades(resetar){
+  const sel=document.getElementById("cidadeSel"); if(!sel) return;
+  const lista=(CIDADES_BR[uf]||[]).slice().sort((a,b)=>a.localeCompare(b,"pt-BR"));
+  if(resetar || !lista.includes(cidade)){ cidade=lista[0]||""; store.set("lh_cidade",cidade); }
+  sel.innerHTML=lista.map(n=>`<option ${n===cidade?"selected":""}>${n}</option>`).join("");
+  sel.disabled=false;
+  sel.onchange=()=>{
+    cidade=sel.value; store.set("lh_cidade",cidade);
+    const sub=document.getElementById("topsub"); if(sub) sub.textContent=topsubTxt();
+  };
+}
+function topsubTxt(){
+  if(view==="contatos") return "Seus contatos";
+  const base = view==="sst" ? "Modo Protecwork · SST" : "Modo Vender Site";
+  return cidade ? `${base} — ${cidade}/${uf}` : base;
+}
+
+// ============ Busca ============
+async function buscar(){
+  const inp=document.getElementById("campo"); if(!inp) return;
+  const cat=inp.value.trim(); if(!cat){ inp.focus(); return; }
+  if(!cidade){ alert("Selecione o estado e a cidade antes de buscar."); return; }
+  categoria=cat; filtro="Todos";
+  const b=document.getElementById("buscarBtn"), bt=document.getElementById("btxt");
+  b.disabled=true; bt.textContent="Buscando...";
+  document.getElementById("resultados").innerHTML=`<div class="state"><div class="spinner"></div>Procurando "${cat}" em ${cidade} - ${uf}...</div>`;
+  const stb=document.getElementById("statsBox"); if(stb) stb.innerHTML="";
+  try{
+    const r=await fetch("https://places.googleapis.com/v1/places:searchText",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","X-Goog-Api-Key":KEY,
+        "X-Goog-FieldMask":"places.id,places.displayName,places.formattedAddress,places.nationalPhoneNumber,places.internationalPhoneNumber,places.websiteUri,places.rating,places.userRatingCount,places.googleMapsUri,places.businessStatus"},
+      body:JSON.stringify({textQuery:`${cat} em ${cidade} - ${uf}, Brasil`,languageCode:"pt-BR",regionCode:"BR",maxResultCount:20})
+    });
+    const data=await r.json();
+    if(!r.ok) throw new Error((data.error&&data.error.message)||"Erro na busca.");
+    bumpCount();
+    leads=(data.places||[]).filter(p=>p.businessStatus!=="CLOSED_PERMANENTLY").map(p=>{
+      const site=p.websiteUri||"";
+      const o={ id:p.id, nome:(p.displayName&&p.displayName.text)||"Sem nome", endereco:p.formattedAddress||"",
+        telefone:p.nationalPhoneNumber||p.internationalPhoneNumber||"", site:site,
+        rating:p.rating||null, reviews:p.userRatingCount||0, maps:p.googleMapsUri||"", modo:view,
+        emailReal:"", emailStatus: site ? "loading" : "none" };
+      if(view==="sst"){ const s=scoreSST(cat,o.reviews); o.tier=s.tier; o.score=s.score; }
+      else { o.siteStatus=classSite(site); o.score=TEMP[o.siteStatus].score; }
+      return o;
+    }).sort((a,b)=>b.score-a.score);
+    render();
+    buscarEmailsDosLeads();
+  }catch(e){
+    document.getElementById("resultados").innerHTML=`<div class="state err">Não foi possível buscar agora.<br><br>${e.message}</div>`;
+  }finally{ b.disabled=false; bt.textContent="Buscar leads"; }
+}
+
+// ============ Modal ============
+function abrir(id){
+  const l=leads.find(x=>x.id===id)||contatos[id]; if(!l) return;
+  modalLead=l; modalVariant="A";
+  document.getElementById("mtitle").textContent=(l.modo==="sst"?"Abordagem Protecwork · ":"Abordagem · ")+l.nome;
+  const vbox=document.getElementById("variants");
+  if(l.modo==="sst"){
+    vbox.style.display="flex";
+    vbox.innerHTML=[["A","Diagnóstico"],["B","Fiscalização"],["C","Completa"]].map(([v,t])=>
+      `<button class="vbtn ${v==="A"?"on":""}" onclick="setVar('${v}')">${t}</button>`).join("");
+  } else vbox.style.display="none";
+  const em=document.getElementById("memail");
+  em.value=emailDe(l);
+  em.oninput=()=>{ salvarEmail(l.id, em.value.trim()); pintarMsg(); };
+  pintarMsg();
+  document.getElementById("overlay").classList.add("show");
+}
+function setVar(v){ modalVariant=v; document.querySelectorAll(".vbtn").forEach(b=>b.classList.toggle("on",b.textContent===({A:"Diagnóstico",B:"Fiscalização",C:"Completa"})[v])); pintarMsg(); }
+function pintarMsg(){
+  document.getElementById("mmsg").textContent=msgDe(modalLead,modalVariant);
+  const a=document.getElementById("mwa"), wa=waLink(modalLead,modalVariant);
+  if(wa){ a.style.display="inline-flex"; a.href=wa; } else { a.style.display="none"; }
+  const c=document.getElementById("copy"); c.textContent="Copiar mensagem";
+  c.onclick=()=>{ navigator.clipboard&&navigator.clipboard.writeText(msgDe(modalLead,modalVariant)); c.textContent="Copiado!"; };
+
+  const mto=mailtoLink(modalLead,modalVariant);
+  const me=document.getElementById("msendEmail");
+  if(mto){ me.style.display="inline-flex"; me.href=mto; } else { me.style.display="none"; }
+  const ce=document.getElementById("copyEmail"); ce.textContent="Copiar e-mail";
+  ce.onclick=()=>{
+    const val=document.getElementById("memail").value.trim();
+    if(val){ navigator.clipboard&&navigator.clipboard.writeText(val); ce.textContent="Copiado!"; }
+  };
+  const hint=document.getElementById("mhintEmail");
+  if(ehEmailAutomatico(modalLead)) hint.textContent="Encontrado automaticamente no site da empresa — confira antes de enviar.";
+  else if(modalLead.emailStatus==="loading") hint.textContent="Buscando e-mail no site da empresa...";
+  else hint.textContent="";
+  const bb=document.getElementById("buscarEmailBtn");
+  if(bb){
+    bb.style.display = modalLead.site ? "inline-flex" : "none";
+    bb.disabled = modalLead.emailStatus==="loading";
+    bb.textContent = modalLead.emailStatus==="loading" ? "Buscando..." : "Buscar e-mail no site";
+  }
+}
+async function buscarEmailAgora(){
+  if(!modalLead || !modalLead.site) return;
+  modalLead.emailStatus="loading"; pintarMsg();
+  const email=await buscarEmailReal(modalLead.site, true);
+  modalLead.emailReal=email||""; modalLead.emailStatus=email?"found":"notfound";
+  if(emailManual(modalLead.id)===undefined){
+    const em=document.getElementById("memail"); if(em) em.value=emailDe(modalLead);
+  }
+  atualizarCardEmail(modalLead);
+  pintarMsg();
+}
+document.getElementById("mclose").onclick=()=>document.getElementById("overlay").classList.remove("show");
+document.getElementById("overlay").onclick=e=>{ if(e.target.id==="overlay") e.currentTarget.classList.remove("show"); };
+
+// ============ Ações ============
+function mudaStatus(id,v){
+  const l=leads.find(x=>x.id===id)||contatos[id];
+  if(l) salvarContato(l,v);
+  render();
+}
+function removerContato(id){ delete contatos[id]; store.set("lh_contatos",contatos); render(); }
+
+// ============ Render ============
+function badgeDe(l){
+  if(l.modo==="sst"){ const t=SST_TIER[l.tier]||SST_TIER.base; return `<span class="badge" style="background:${t.bg};color:${t.cor}">${t.label}</span>`; }
+  const t=TEMP[l.siteStatus]||TEMP.tem; return `<span class="badge" style="background:${t.bg};color:${t.cor}">${t.label}</span>`;
+}
+function corDe(l){ return l.modo==="sst" ? (SST_TIER[l.tier]||SST_TIER.base).cor : (TEMP[l.siteStatus]||TEMP.tem).cor; }
+function txtDe(l){ return l.modo==="sst" ? (SST_TIER[l.tier]||SST_TIER.base).txt : (TEMP[l.siteStatus]||TEMP.tem).txt; }
+
+function cardLead(l){
+  const st=statusDe(l.id);
+  const opts=STATUS.map(s=>`<option ${s===st?"selected":""}>${s}</option>`).join("");
+  const wa=waLink(l,"A");
+  const waBtn=wa?`<a class="wa" href="${wa}" target="_blank">WhatsApp</a>`:`<span class="ghost" style="opacity:.5">Sem telefone</span>`;
+  const emailBtn=emailBtnHtml(l);
+  const fone=l.telefone?`<span title="Copiar" onclick="navigator.clipboard&&navigator.clipboard.writeText('${l.telefone}')" style="cursor:pointer">${l.telefone}</span>`:"";
+  return `<div class="lead"><div class="heat" style="background:${corDe(l)}"></div><div class="lbody">
+    <div class="ltop"><div style="min-width:0">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="lname">${l.nome}</span>${badgeDe(l)}</div>
+      <div class="meta">${l.endereco?`<span>${l.endereco}</span>`:""}${l.rating?`<span>★ ${l.rating} (${l.reviews})</span>`:`<span>${l.reviews||0} avaliações</span>`}${fone}</div>
+    </div><div class="prio"><div class="t">Prioridade</div><div class="v" style="color:${corDe(l)}">${l.score}</div><div class="x" style="color:${corDe(l)}">${txtDe(l)}</div></div></div>
+    <div class="acts">${waBtn}${emailBtn}<button class="gen" onclick="abrir('${l.id}')">Gerar mensagem</button>${l.maps?`<a class="ghost" href="${l.maps}" target="_blank">Maps</a>`:""}
+      <select class="status" style="color:${SCOR[st]};border-color:${SCOR[st]}" onchange="mudaStatus('${l.id}',this.value)">${opts}</select></div>
+  </div></div>`;
+}
+
+function viewBusca(){
+  const presets=view==="sst"?SST_PRESETS:SITE_PRESETS;
+  const ph=view==="sst"?"Ex: metalúrgicas, construtoras...":"Ex: restaurantes, oficinas...";
+  const total=leads.length;
+  let s1,s2;
+  if(view==="sst"){ s1=leads.filter(l=>l.tier==="alto").length; s2=leads.filter(l=>l.tier==="medio").length; }
+  else { s1=leads.filter(l=>l.siteStatus==="sem"||l.siteStatus==="social").length; s2=leads.filter(l=>l.siteStatus==="fraco").length; }
+  const vendidos=leads.filter(l=>statusDe(l.id)==="Vendido").length;
+  const stat=(n,t,c)=>`<div class="stat"><div class="n" style="color:${c||'var(--ink)'}">${n}</div><div class="s">${t}</div></div>`;
+
+  let fopts, resultados;
+  if(!leads.length){
+    fopts=""; resultados=`<div class="state">Digite um segmento ou toque numa sugestão e clique em <b>Buscar leads</b>.</div>`;
+  } else {
+    const fs = view==="sst" ? ["Todos","Alto potencial","Médio","Base"] : ["Todos","Sem site","Site fraco","Já tem site"];
+    const arr=filtrar();
+    fopts=fs.map(f=>`<button class="fbtn ${f===filtro?'on':''}" onclick="setFiltro('${f}')">${f}</button>`).join("")+`<span class="fcount">${arr.length} de ${leads.length}</span>`;
+    resultados=arr.length?arr.map(cardLead).join(""):`<div class="state">Nenhum resultado nesse filtro.</div>`;
+  }
+
+  return `
+  <div class="modebar">
+    <button class="modepill ${view==='site'?'on':''}" onclick="setView('site')">Vender Site</button>
+    <button class="modepill ${view==='sst'?'on':''}" onclick="setView('sst')">Protecwork (SST)</button>
+    <span class="daycount">${hojeN()} buscas hoje</span>
+  </div>
+  <div class="layout">
+    <aside>
+      <div class="card">
+        <span class="lbl">Onde buscar</span>
+        <div class="locbar">
+          <select id="ufSel" class="locsel"></select>
+          <select id="cidadeSel" class="locsel"></select>
+        </div>
+        <div style="margin-top:16px"></div>
+        <span class="lbl">Buscar segmento</span>
+        <div class="search"><input id="campo" type="text" placeholder="${ph}" value="${categoria.replace(/"/g,'&quot;')}"></div>
+        <div class="chips">${presets.map(c=>`<button class="chip" onclick="usar('${c.replace(/'/g,"")}')">${c}</button>`).join("")}</div>
+        <button class="btn" id="buscarBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span id="btxt">Buscar leads</span></button>
+      </div>
+      <div class="card" style="margin-top:16px"><span class="lbl">Resumo</span>
+        <div class="stats" id="statsBox">${stat(total,"Encontrados")+stat(s1, view==='sst'?'Alto potencial':'Sem site', '#dc2626')+stat(s2, view==='sst'?'Médio':'Site fraco', '#d97706')+stat(vendidos,'Vendidos','#16a34a')}</div>
+      </div>
+      <p class="note">${view==='sst'?'Priorizamos empresas de maior risco (mais NRs obrigatórias) e maior porte. Mude o status pra salvar em Meus Contatos.':'Leads quentes primeiro: quem não tem site ou usa só rede social. Mude o status pra salvar em Meus Contatos.'}</p>
+    </aside>
+    <main>
+      <div class="filters" style="${leads.length?'':'display:none'}">${fopts}</div>
+      <div id="resultados">${resultados}</div>
+    </main>
+  </div>`;
+}
+
+function filtrar(){
+  if(filtro==="Todos") return leads;
+  if(view==="sst"){
+    if(filtro==="Alto potencial") return leads.filter(l=>l.tier==="alto");
+    if(filtro==="Médio") return leads.filter(l=>l.tier==="medio");
+    if(filtro==="Base") return leads.filter(l=>l.tier==="base");
+  } else {
+    if(filtro==="Sem site") return leads.filter(l=>l.siteStatus==="sem"||l.siteStatus==="social");
+    if(filtro==="Site fraco") return leads.filter(l=>l.siteStatus==="fraco");
+    if(filtro==="Já tem site") return leads.filter(l=>l.siteStatus==="tem");
+  }
+  return leads;
+}
+
+function viewContatos(){
+  const arr=Object.values(contatos).sort((a,b)=>b.at-a.at);
+  const c=(s)=>arr.filter(x=>x.status===s).length;
+  const dash=`<div class="dash">
+    <div class="dcard"><div class="n">${arr.length}</div><div class="s">Total de contatos</div></div>
+    <div class="dcard"><div class="n" style="color:#2563eb">${c("Em conversa")}</div><div class="s">Em conversa</div></div>
+    <div class="dcard"><div class="n" style="color:#16a34a">${c("Vendido")}</div><div class="s">Vendidos</div></div>
+    <div class="dcard"><div class="n" style="color:#9ca3af">${c("Não aceitou")}</div><div class="s">Não aceitaram</div></div>
+  </div>`;
+  const fs=["Todos","Novo","Em conversa","Vendido","Não aceitou"];
+  const fopts=fs.map(f=>`<button class="fbtn ${f===filtro?'on':''}" onclick="setFiltro('${f}')">${f}</button>`).join("");
+  let lista;
+  const farr = filtro==="Todos"?arr:arr.filter(x=>x.status===filtro);
+  if(!arr.length){
+    lista=`<div class="state">Você ainda não salvou contatos.<br>Faça uma busca e mude o status de uma empresa pra ela aparecer aqui.</div>`;
+  } else if(!farr.length){
+    lista=`<div class="state">Nenhum contato com esse status.</div>`;
+  } else {
+    lista=farr.map(l=>{
+      const st=l.status, wa=waLink(l,"A"), mto=mailtoLink(l,"A");
+      const opts=STATUS.map(s=>`<option ${s===st?"selected":""}>${s}</option>`).join("");
+      return `<div class="lead"><div class="heat" style="background:${SCOR[st]}"></div><div class="lbody">
+        <div class="ltop"><div style="min-width:0">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="lname">${l.nome}</span><span class="badge" style="background:var(--soft);color:var(--muted)">${l.modo==="sst"?"Protecwork":"Site"}</span></div>
+          <div class="meta">${l.categoria?`<span>${l.categoria}</span>`:""}${l.telefone?`<span>${l.telefone}</span>`:""}</div>
+        </div></div>
+        <div class="acts">${wa?`<a class="wa" href="${wa}" target="_blank">WhatsApp</a>`:""}${mto?`<a class="email" href="${mto}" target="_blank">E-mail</a>`:""}<button class="gen" onclick="abrir('${l.id}')">Mensagem</button>
+          <button class="ghost" onclick="removerContato('${l.id}')">Remover</button>
+          <select class="status" style="color:${SCOR[st]};border-color:${SCOR[st]}" onchange="mudaStatus('${l.id}',this.value)">${opts}</select></div>
+      </div></div>`;
+    }).join("");
+  }
+  return `<h2 style="font-size:20px;letter-spacing:-.02em;margin-bottom:4px">Meus Contatos</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Seu painel de prospecção — acompanhe quem está em conversa, quem fechou e quem não aceitou.</p>
+    ${dash}<div class="filters">${fopts}</div>${lista}`;
+}
+
+function setView(v){
+  view=v; filtro="Todos";
+  document.querySelectorAll(".ditem").forEach(x=>x.classList.toggle("on",x.dataset.view===v));
+  render();
+}
+function setFiltro(f){ filtro=f; render(); }
+function usar(c){ const i=document.getElementById("campo"); if(i){ i.value=c; buscar(); } }
+
+function render(){
+  const sub=document.getElementById("topsub");
+  sub.textContent = topsubTxt();
+  const app=document.getElementById("app");
+  app.innerHTML = view==="contatos" ? viewContatos() : viewBusca();
+  const bb=document.getElementById("buscarBtn"); if(bb) bb.onclick=buscar;
+  const cp=document.getElementById("campo"); if(cp) cp.addEventListener("keydown",e=>{ if(e.key==="Enter") buscar(); });
+  if(view!=="contatos"){ popularUF(); popularCidades(false); }
+}
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
